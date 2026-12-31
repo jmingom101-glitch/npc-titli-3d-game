@@ -7,15 +7,13 @@
 <title>NPC &amp; Titli — Wonder World 2027</title>
 <style>
   :root {
-    --ui-bg: rgba(42, 44, 54, 0.90);
-    --ui-slot: #6e727c;
-    --ui-slot-dark: #282a32;
+    --ui-bg: rgba(34, 36, 48, 0.88);
     --oak: #6e4a2a;
-    --oak-hi: #96683e;
+    --oak-hi: #9e7044;
     --gold: #f6c453;
     --gold-hi: #ffe694;
     --emerald: #3da34d;
-    --emerald-hi: #6ee07f;
+    --emerald-hi: #70e882;
     --pink: #ff85bc;
     --ink: #121218;
     --safe-top: env(safe-area-inset-top, 0px);
@@ -33,31 +31,29 @@
   }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-  /* Darkness curtain for smooth scene transitions */
   #curtain {
     position: fixed; inset: 0; background: #000; opacity: 1; pointer-events: none;
-    transition: opacity 0.95s ease; z-index: 40;
+    transition: opacity 0.85s ease; z-index: 40;
   }
   #curtain.clear { opacity: 0; }
 
-  /* Cinematic letterbox bars during Intro / Castle / Train Ride */
   .cinema-bar {
     position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 15;
     transition: height 0.55s ease; pointer-events: none;
   }
   #bar-top { top: 0; } #bar-bot { bottom: 0; }
-  body.cinema .cinema-bar { height: 7vh; }
+  body.cinema .cinema-bar { height: 6.5vh; }
 
-  /* Authentic Minecraft-Inspired Beveled Frame System (0px voxel corners) */
+  /* Beveled Minecraft-cute frame system */
   .mc {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    border-radius: 0;
+    border-radius: 2px;
     border: 2px solid var(--ink);
     background: var(--ui-bg);
     color: #fff8ea;
     font-family: var(--px-font); font-weight: 900; font-size: 12px;
     letter-spacing: 0.04em;
-    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.78);
+    text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.78);
     box-shadow:
       inset 2px 2px 0 rgba(255, 255, 255, 0.28),
       inset -2px -2px 0 rgba(0, 0, 0, 0.52),
@@ -66,58 +62,44 @@
   }
   button.mc { cursor: pointer; padding: 7px 11px; }
   button.mc:active {
-    transform: translateY(1px);
-    box-shadow:
-      inset 2px 2px 0 rgba(0, 0, 0, 0.5),
-      inset -2px -2px 0 rgba(255, 255, 255, 0.18);
+    transform: translateY(2px);
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5), inset -2px -2px 0 rgba(255, 255, 255, 0.18);
   }
   .mc.oak {
     background: var(--oak);
-    box-shadow:
-      inset 2px 2px 0 var(--oak-hi),
-      inset -2px -2px 0 #3f2713,
-      0 3px 0 rgba(0, 0, 0, 0.48);
+    box-shadow: inset 2px 2px 0 var(--oak-hi), inset -2px -2px 0 #3f2713, 0 3px 0 rgba(0, 0, 0, 0.48);
   }
   .mc.gold {
-    background: #d99b26; color: #1b1106; text-shadow: 1px 1px 0 rgba(255, 240, 175, 0.65);
-    box-shadow:
-      inset 2px 2px 0 var(--gold-hi),
-      inset -2px -2px 0 #8a5908,
-      0 3px 0 rgba(0, 0, 0, 0.5);
+    background: #df9e26; color: #1b1106; text-shadow: 1px 1px 0 rgba(255, 240, 175, 0.65);
+    box-shadow: inset 2px 2px 0 var(--gold-hi), inset -2px -2px 0 #8a5908, 0 3px 0 rgba(0, 0, 0, 0.5);
+  }
+  .mc.pink {
+    background: #e0528c; color: #fff6fa;
+    box-shadow: inset 2px 2px 0 #ffa6cb, inset -2px -2px 0 #8a1d4b, 0 3px 0 rgba(0, 0, 0, 0.48);
   }
   .mc.emerald {
     background: var(--emerald); color: #f6fff6;
-    box-shadow:
-      inset 2px 2px 0 var(--emerald-hi),
-      inset -2px -2px 0 #21592a,
-      0 3px 0 rgba(0, 0, 0, 0.48);
+    box-shadow: inset 2px 2px 0 var(--emerald-hi), inset -2px -2px 0 #21592a, 0 3px 0 rgba(0, 0, 0, 0.48);
   }
-  .mc.active-slot {
-    outline: 2px solid var(--gold-hi);
-    outline-offset: -4px;
-    background: #4f4222;
-  }
+  .mc.active-slot { outline: 2px solid var(--gold-hi); outline-offset: -4px; background: #5a4224; }
   .hidden { display: none !important; }
 
-  /* Skip Intro Corner Button */
   #skip-btn {
     position: fixed; right: calc(12px + var(--safe-right)); top: calc(10px + var(--safe-top));
-    z-index: 42; padding: 5px 10px; font-size: 11px; opacity: 0.85;
+    z-index: 42; padding: 5px 10px; font-size: 11px; opacity: 0.9;
   }
 
-  /* Pigeon Fourth-Wall OPEN Button */
   #open-letter-btn {
     position: fixed; left: 50%; bottom: calc(12vh + var(--safe-bottom));
     transform: translateX(-50%); z-index: 28;
-    padding: 11px 28px; font-size: 15px; letter-spacing: 0.1em;
-    animation: mcPulse 1.4s steps(4) infinite;
+    padding: 12px 30px; font-size: 15px; letter-spacing: 0.1em;
+    animation: mcPulse 1.4s ease-in-out infinite;
   }
   @keyframes mcPulse {
-    0%, 100% { box-shadow: inset 2px 2px 0 var(--gold-hi), inset -2px -2px 0 #8a5908, 0 0 14px rgba(246, 196, 83, 0.65); }
-    50% { box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #8a5908, 0 0 28px rgba(255, 133, 188, 0.9); }
+    0%, 100% { box-shadow: inset 2px 2px 0 var(--gold-hi), inset -2px -2px 0 #8a5908, 0 0 16px rgba(246, 196, 83, 0.72); }
+    50% { box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #8a5908, 0 0 32px rgba(255, 133, 188, 0.95); }
   }
 
-  /* Magical "Let's go to the Wonder World!" Signboard Notification */
   #wonder-prompt {
     position: fixed; left: 50%; top: calc(14px + var(--safe-top));
     transform: translateX(-50%) translateY(-28px);
@@ -129,7 +111,6 @@
   }
   #wonder-prompt.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
 
-  /* Castle Title Card */
   #castle-title {
     position: fixed; left: 50%; top: calc(8.5vh + var(--safe-top));
     transform: translateX(-50%); z-index: 22; text-align: center;
@@ -146,7 +127,7 @@
     letter-spacing: 0.2em; color: #ffeef6;
   }
 
-  /* Minimal Top Corner HUD ONLY (no cluttered top rainbow strip!) */
+  /* Minimal Top Corner HUD */
   #hud {
     position: fixed; top: calc(10px + var(--safe-top));
     left: calc(10px + var(--safe-left)); right: calc(10px + var(--safe-right));
@@ -158,109 +139,148 @@
   #task-plaque { padding: 6px 10px; font-size: 11.5px; color: var(--gold-hi); }
   .sq-btn { width: 38px; height: 38px; padding: 0 !important; font-size: 16px; }
 
-  /* Context Action Prompt (Bench [SIT], Washroom [WC], Train [BOARD]) */
-  #ctx-prompt {
-    position: fixed; left: 50%; bottom: calc(74px + var(--safe-bottom));
-    transform: translateX(-50%); z-index: 25;
-    padding: 8px 18px; font-size: 13px; letter-spacing: 0.08em;
-  }
-
-  /* Subtle transient WC status toast */
-  #wc-toast {
+  /* Subtle floating toast for cozy actions & hints */
+  #toast {
     position: fixed; left: 50%; top: calc(56px + var(--safe-top));
-    transform: translateX(-50%); z-index: 26;
-    padding: 6px 14px; font-size: 11.5px; pointer-events: none;
+    transform: translateX(-50%); z-index: 29;
+    padding: 7px 16px; font-size: 12px; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Dreamy "Welcome to 2027" Bench Finale Top Ribbon (leaves characters & river 100% clear!) */
+  #finale-banner {
+    position: fixed; left: 50%; top: calc(50px + var(--safe-top));
+    transform: translateX(-50%) translateY(-14px) scale(0.96); z-index: 30;
+    text-align: center;
+    padding: 8px 18px 9px;
+    background: linear-gradient(180deg, rgba(20, 14, 46, 0.78) 0%, rgba(44, 18, 56, 0.78) 100%);
+    border: 2px solid #ffd466;
+    box-shadow: 0 0 28px rgba(255, 198, 88, 0.42), inset 0 0 12px rgba(255, 133, 188, 0.2);
+    opacity: 0; transition: opacity 0.7s ease, transform 0.7s ease;
+    pointer-events: none;
+    max-width: min(92vw, 490px);
+  }
+  #finale-banner.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); pointer-events: auto; }
+  #finale-banner h2 {
+    margin: 0; font-family: Georgia, serif; font-size: clamp(1.1rem, 3.6vw, 1.45rem);
+    color: #ffe89e; letter-spacing: 0.05em;
+    text-shadow: 0 0 16px rgba(255, 210, 96, 0.85), 2px 2px 0 #1f0e2c;
+  }
+  #finale-banner p {
+    margin: 3px 0 7px; font-family: Georgia, serif; font-size: clamp(0.72rem, 2.2vw, 0.85rem);
+    color: #ffe8f3; line-height: 1.3;
+  }
+  .finale-btns { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .finale-btns button.mc { padding: 4px 10px; font-size: 10.5px; }
+
+  /* Subtle tiny camera drag hint pill (bottom right-mid) */
+  #cam-hint {
+    position: fixed; right: calc(18px + var(--safe-right)); top: calc(56px + var(--safe-top));
+    font-size: 9.5px; padding: 3px 8px; opacity: 0.72; pointer-events: none; z-index: 20;
   }
 
   /* Compact Emote Selector popping cleanly above Hotbar */
   #emote-bar {
-    position: fixed; left: 50%; bottom: calc(72px + var(--safe-bottom));
+    position: fixed; left: 50%; bottom: calc(70px + var(--safe-bottom));
     transform: translateX(-50%);
     display: flex; gap: 4px; padding: 4px; z-index: 27;
   }
   .emote-btn { width: 38px; height: 38px; padding: 0 !important; font-size: 17px; }
 
-  /* Bottom Controls: Left Joystick, Center Minecraft Hotbar, Right Jump Square */
-  #controls {
-    position: fixed; left: calc(14px + var(--safe-left)); right: calc(14px + var(--safe-right));
-    bottom: calc(10px + var(--safe-bottom));
-    display: flex; align-items: flex-end; justify-content: space-between;
-    z-index: 22; pointer-events: none;
-  }
-  /* Crisp Minecraft-styled Analog Touch Pad */
+  /* BATTLE-ROYALE / ROBLOX DUAL-THUMB CONTROLS */
+  /* Left: smooth 360° Joystick */
   #joystick {
-    width: 98px; height: 98px; position: relative; pointer-events: auto; touch-action: none;
-    background: rgba(34, 36, 44, 0.56);
-    border: 2px solid var(--ink);
-    box-shadow:
-      inset 2px 2px 0 rgba(255, 255, 255, 0.22),
-      inset -2px -2px 0 rgba(0, 0, 0, 0.52);
+    position: fixed; left: calc(18px + var(--safe-left)); bottom: calc(18px + var(--safe-bottom));
+    width: 108px; height: 108px; border-radius: 50%;
+    z-index: 24; touch-action: none;
+    background: radial-gradient(circle, rgba(255, 240, 210, 0.14) 0%, rgba(22, 24, 38, 0.45) 100%);
+    border: 2px solid rgba(255, 232, 168, 0.55);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.35);
   }
-  #joystick::before, #joystick::after {
-    content: ''; position: absolute; background: rgba(255, 255, 255, 0.14); pointer-events: none;
-  }
-  #joystick::before { left: 50%; top: 14%; width: 2px; height: 72%; transform: translateX(-50%); }
-  #joystick::after { top: 50%; left: 14%; height: 2px; width: 72%; transform: translateY(-50%); }
   #joy-knob {
-    width: 36px; height: 36px;
-    background: var(--oak);
-    border: 2px solid var(--ink);
-    box-shadow: inset 2px 2px 0 var(--gold-hi), inset -2px -2px 0 #3f2713;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #ffe8a8 0%, #c88738 80%);
+    border: 2px solid #23140b;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
   }
 
-  /* Bottom-Center Authentic Minecraft Hotbar */
+  /* Bottom-Center Compact Hotbar */
   #hotbar {
-    display: flex; align-items: center; gap: 2px; padding: 3px;
-    background: rgba(24, 26, 32, 0.88);
+    position: fixed; left: 50%; bottom: calc(10px + var(--safe-bottom));
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 3px; padding: 3px;
+    background: rgba(20, 22, 32, 0.85);
     border: 2px solid var(--ink);
-    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.18), 0 4px 0 rgba(0, 0, 0, 0.45);
-    pointer-events: auto;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.16), 0 4px 0 rgba(0, 0, 0, 0.45);
+    z-index: 24;
   }
   .hb-slot {
-    width: 44px; height: 44px; padding: 0 !important;
-    background: #555864; position: relative; font-size: 18px;
-    box-shadow: inset 2px 2px 0 #262830, inset -2px -2px 0 #8a8e9c;
+    width: 42px; height: 42px; padding: 0 !important;
+    background: #525666; position: relative; font-size: 18px;
+    box-shadow: inset 2px 2px 0 #262834, inset -2px -2px 0 #8a8fa2;
   }
   .hb-slot span.lbl {
     position: absolute; bottom: 1px; right: 2px; font-size: 8px;
     color: #fff8dc; text-shadow: 1px 1px 0 #000; pointer-events: none;
   }
 
-  /* Bottom-Right Crisp Jump Button */
+  /* Right-Side Battle-Royale Action Cluster! */
+  #right-cluster {
+    position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(16px + var(--safe-bottom));
+    width: 148px; height: 148px;
+    z-index: 24; pointer-events: none;
+  }
+  #action-btn {
+    position: absolute; right: 0; bottom: 62px;
+    width: 78px; height: 78px; border-radius: 50%;
+    flex-direction: column; gap: 1px; padding: 0 !important;
+    pointer-events: auto;
+    border: 3px solid #1e1218;
+    animation: actGlow 1.3s ease-in-out infinite;
+  }
+  #action-btn .a-ico { font-size: 26px; line-height: 1; }
+  #action-btn .a-lbl { font-size: 8.5px; letter-spacing: 0.05em; font-weight: 900; max-width: 68px; overflow: hidden; text-overflow: ellipsis; }
+  @keyframes actGlow {
+    0%, 100% { box-shadow: 0 0 14px rgba(255, 212, 82, 0.72), inset 2px 2px 0 rgba(255,255,255,0.45); }
+    50% { box-shadow: 0 0 28px rgba(255, 120, 178, 0.95), inset 2px 2px 0 rgba(255,255,255,0.75); }
+  }
   #jump-btn {
-    width: 60px; height: 60px; padding: 0 !important; font-size: 24px;
+    position: absolute; right: 6px; bottom: 0;
+    width: 58px; height: 58px; border-radius: 50%;
+    padding: 0 !important; font-size: 23px;
+    pointer-events: auto;
+  }
+  #cam-reset-btn {
+    position: absolute; right: 78px; bottom: 4px;
+    width: 44px; height: 44px; border-radius: 50%;
+    padding: 0 !important; font-size: 16px;
     pointer-events: auto;
   }
 
-  /* Animated Next-Station Express Train Route Signboard */
+  /* Animated Next-Station Solar System Express Signboard */
   #train-hud {
-    position: fixed; left: 50%; bottom: calc(9vh + var(--safe-bottom));
+    position: fixed; left: 50%; bottom: calc(8vh + var(--safe-bottom));
     transform: translateX(-50%); z-index: 26;
-    width: min(88vw, 440px); padding: 10px 14px 12px;
-    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    width: min(88vw, 450px); padding: 10px 14px 12px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 7px;
   }
   .route-row {
-    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     font-size: 11px; color: var(--gold-hi); letter-spacing: 0.08em;
   }
-  .route-row .route-mid { font-size: 10px; color: #dcd0b0; letter-spacing: 0.14em; }
+  .route-row .route-mid { font-size: 10px; color: #ffeef6; letter-spacing: 0.1em; }
   .route-track { position: relative; width: 100%; }
   #route-progress {
     appearance: none; -webkit-appearance: none;
     display: block; width: 100%; height: 14px;
     border: 2px solid var(--ink);
-    background: #1b1d28;
-    box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55);
-    overflow: clip;
+    background: #1b1d28; overflow: clip;
   }
   #route-progress::-webkit-progress-bar { background: transparent; }
-  #route-progress::-webkit-progress-value {
-    background: linear-gradient(90deg, #ff85bc 0%, #f6c453 100%);
-  }
-  #route-progress::-moz-progress-bar {
-    background: linear-gradient(90deg, #ff85bc 0%, #f6c453 100%);
-  }
+  #route-progress::-webkit-progress-value { background: linear-gradient(90deg, #ff85bc 0%, #f6c453 100%); }
+  #route-progress::-moz-progress-bar { background: linear-gradient(90deg, #ff85bc 0%, #f6c453 100%); }
   #route-train-icon {
     position: absolute; top: 50%; left: 0%;
     transform: translate(-50%, -58%);
@@ -268,35 +288,30 @@
     filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.8));
   }
 
-  /* Native Modal Dialogs (Modern Web Guidance compliant!) */
+  /* Native Modal Dialogs */
   dialog {
     padding: 0; border: none; background: transparent;
     width: 100%; max-width: min(92vw, 460px); overflow: visible;
   }
   dialog:modal { overscroll-behavior: contain; }
   dialog::backdrop {
-    background: rgba(6, 8, 20, 0.74);
+    background: rgba(6, 8, 20, 0.76);
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     overflow: hidden; overscroll-behavior: contain;
   }
 
-  /* Ticket / Departure Board Modal (Oak Signboard aesthetic) */
   .board-card {
     background: #231914;
     border: 3px solid var(--ink);
     box-shadow: inset 3px 3px 0 var(--oak-hi), inset -3px -3px 0 #140d09, 0 18px 42px rgba(0, 0, 0, 0.65);
-    padding: 14px 14px 12px;
-    color: #fff6dc; max-height: 84vh; overflow-y: auto;
+    padding: 14px 14px 12px; color: #fff6dc; max-height: 84vh; overflow-y: auto;
   }
   .board-head {
     display: flex; align-items: center; justify-content: space-between;
-    padding-bottom: 9px; margin-bottom: 10px;
-    border-bottom: 2px solid #5a3c22;
+    padding-bottom: 9px; margin-bottom: 10px; border-bottom: 2px solid #5a3c22;
   }
   .board-head h2 { margin: 0; font-size: 15px; color: var(--gold-hi); letter-spacing: 0.1em; }
-  .dest-grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
-  }
+  .dest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .dest-btn {
     justify-content: flex-start !important; padding: 9px 10px !important;
     font-size: 11.5px !important; text-align: left; gap: 7px;
@@ -312,7 +327,6 @@
     font-size: 10.5px; color: #ccb888;
   }
 
-  /* Book & Quill Letter Modal */
   .letter-card {
     background: linear-gradient(180deg, #faf1d6 0%, #ebd39f 100%);
     color: #2f1f12; padding: 18px 18px 14px;
@@ -335,7 +349,6 @@
 <div id="bar-top" class="cinema-bar"></div>
 <div id="bar-bot" class="cinema-bar"></div>
 
-<!-- Stereo Music (including cute cozy Starlight Station waltz!) -->
 <audio id="bgm-intro" src="audio/bgm_intro_magic.wav" loop preload="auto"></audio>
 <audio id="bgm-space" src="audio/bgm_space_train.wav" loop preload="auto"></audio>
 <audio id="bgm-japan" src="audio/bgm_japan.wav" loop preload="auto"></audio>
@@ -356,7 +369,7 @@
   <span class="mc oak">NPC &amp; TITLI • 2027</span>
 </div>
 
-<!-- Minimal Top Corner HUD ONLY -->
+<!-- Top Corner HUD -->
 <header id="hud" class="hidden">
   <div class="hud-l">
     <span id="loc-plaque" class="mc oak">STARLIGHT STATION</span>
@@ -369,61 +382,79 @@
   </div>
 </header>
 
-<!-- Context Action Prompt (Bench Sit / WC / Board Train) -->
-<button id="ctx-prompt" class="mc gold hidden" type="button">[ SIT ]</button>
-<div id="wc-toast" class="mc emerald hidden" role="status">WC • Fresh &amp; Ready!</div>
+<div id="cam-hint" class="mc hidden">↻ Drag to look</div>
+<div id="toast" class="mc emerald" role="status"></div>
 
-<!-- Animated Next-Station Express Train Signboard -->
+<!-- Heartfelt "Welcome to 2027!" Riverside Bench Finale Banner -->
+<div id="finale-banner" role="status" aria-live="polite">
+  <h2>Welcome to 2027 ✨</h2>
+  <p>Be happy always, Titli! May this new year bring you peace, smiles, and endless beautiful memories together. — NPC ❤️</p>
+  <div class="finale-btns">
+    <button id="finale-fw-btn" class="mc gold" type="button">🎆 Fireworks</button>
+    <button id="finale-letter-btn" class="mc pink" type="button">💌 Read Letter</button>
+    <button id="finale-stand-btn" class="mc" type="button">Stand Up</button>
+  </div>
+</div>
+
+<!-- Animated Solar System Express Train HUD -->
 <div id="train-hud" class="mc oak hidden" role="status" aria-live="polite">
   <div class="route-row">
     <span id="route-from">STATION</span>
-    <span class="route-mid">▸ EXPRESS ▸</span>
+    <span class="route-mid">☀ SOLAR EXPRESS ▸</span>
     <span id="route-to">JAPAN</span>
   </div>
   <div class="route-track">
-    <progress id="route-progress" value="0" max="100" aria-label="Journey progress to next station"></progress>
+    <progress id="route-progress" value="0" max="100" aria-label="Journey progress to next planet"></progress>
     <span id="route-train-icon" aria-hidden="true">🚂</span>
   </div>
 </div>
 
-<!-- Compact Emote Strip popping cleanly above Hotbar -->
+<!-- Emote Bar -->
 <div id="emote-bar" class="mc hidden">
   <button class="mc emote-btn" type="button" data-e="happy" aria-label="Happy">😊</button>
   <button class="mc emote-btn" type="button" data-e="love" aria-label="Love">😍</button>
   <button class="mc emote-btn" type="button" data-e="wave" aria-label="Wave">👋</button>
+  <button class="mc emote-btn" type="button" data-e="shy" aria-label="Shy">🥺</button>
   <button class="mc emote-btn" type="button" data-e="surprised" aria-label="Surprised">😮</button>
 </div>
 
-<!-- Bottom Touch Controls: Left Pad • Center Minecraft Hotbar • Right Jump -->
-<div id="controls" class="hidden">
-  <div id="joystick" aria-label="Move joystick"><div id="joy-knob"></div></div>
+<!-- Left Thumb Joystick -->
+<div id="joystick" class="hidden" aria-label="Move joystick"><div id="joy-knob"></div></div>
 
-  <nav id="hotbar" aria-label="Quick actions">
-    <button id="emote-toggle" class="mc hb-slot" type="button" aria-label="Emotes">😊<span class="lbl">1</span></button>
-    <button id="hold-btn" class="mc hb-slot" type="button" aria-label="Hold hands">🤝<span class="lbl">2</span></button>
-    <button id="zoom-btn" class="mc hb-slot" type="button" aria-label="Zoom camera">🔍<span class="lbl">3</span></button>
-    <button id="hotbar-ticket" class="mc hb-slot" type="button" aria-label="Next station board">🎫<span class="lbl">4</span></button>
-  </nav>
+<!-- Bottom-Center Hotbar -->
+<nav id="hotbar" class="hidden" aria-label="Quick actions">
+  <button id="emote-toggle" class="mc hb-slot" type="button" aria-label="Emotes">😊<span class="lbl">1</span></button>
+  <button id="hold-btn" class="mc hb-slot" type="button" aria-label="Hold hands">🤝<span class="lbl">2</span></button>
+  <button id="zoom-btn" class="mc hb-slot" type="button" aria-label="Zoom camera">🔍<span class="lbl">3</span></button>
+  <button id="hotbar-ticket" class="mc hb-slot" type="button" aria-label="Next station board">🎫<span class="lbl">4</span></button>
+</nav>
 
-  <button id="jump-btn" class="mc gold" type="button" aria-label="Jump">↑</button>
+<!-- Right Thumb Battle-Royale Action Cluster -->
+<div id="right-cluster" class="hidden">
+  <button id="action-btn" class="mc gold hidden" type="button" aria-label="Context Action">
+    <span class="a-ico">✨</span>
+    <span class="a-lbl">USE</span>
+  </button>
+  <button id="cam-reset-btn" class="mc" type="button" aria-label="Reset camera">⟲</button>
+  <button id="jump-btn" class="mc pink" type="button" aria-label="Jump">↑</button>
 </div>
 
 <!-- Ticket / Departure Board Modal -->
 <dialog id="ticket-dialog" closedby="any" aria-labelledby="ticket-title">
   <div class="board-card">
     <div class="board-head">
-      <h2 id="ticket-title">★ DEPARTURE BOARD</h2>
+      <h2 id="ticket-title">☀ SOLAR SYSTEM EXPRESS</h2>
       <button id="ticket-close" class="mc" type="button" style="padding:4px 9px;font-size:12px;">✕</button>
     </div>
     <div class="dest-grid">
-      <button class="mc dest-btn" type="button" data-p="station"><span>🚉</span><span class="d-meta"><span>STATION</span><span class="d-sub">Platform • Bench • WC</span></span></button>
-      <button class="mc dest-btn" type="button" data-p="japan"><span>🌸</span><span class="d-meta"><span>JAPAN</span><span class="d-sub">Mt. Fuji • Pagoda</span></span></button>
-      <button class="mc dest-btn" type="button" data-p="lapland"><span>❄</span><span class="d-meta"><span>LAPLAND</span><span class="d-sub">Aurora • Ice Lake</span></span></button>
-      <button class="mc dest-btn" type="button" data-p="kazakhstan"><span>🏔</span><span class="d-meta"><span>KAZAKHSTAN</span><span class="d-sub">Steppe • Yurts</span></span></button>
-      <button class="mc dest-btn" type="button" data-p="kashmir"><span>🌷</span><span class="d-meta"><span>KASHMIR</span><span class="d-sub">Dal Lake • Tulips</span></span></button>
-      <button class="mc dest-btn" type="button" data-p="ladakh"><span>💠</span><span class="d-meta"><span>LADAKH</span><span class="d-sub">Gompa • Pangong</span></span></button>
-      <button class="mc dest-btn" type="button" data-p="darjeeling"><span>🍵</span><span class="d-meta"><span>DARJEELING</span><span class="d-sub">Tea Hills • Toy Train</span></span></button>
-      <button class="mc dest-btn" type="button" data-p="planet2027"><span>🎆</span><span class="d-meta"><span>2027 MANDIR</span><span class="d-sub">Dec 31 • Finale</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="station"><span>🚉</span><span class="d-meta"><span>STATION</span><span class="d-sub">Bench • WC • Train</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="japan"><span>🌸</span><span class="d-meta"><span>JAPAN</span><span class="d-sub">Bridge • Pagoda • Koi</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="lapland"><span>❄</span><span class="d-meta"><span>LAPLAND</span><span class="d-sub">Cabin • Ice • Aurora</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="kazakhstan"><span>🏔</span><span class="d-meta"><span>KAZAKHSTAN</span><span class="d-sub">Yurt • Horses • Steppe</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="kashmir"><span>🌷</span><span class="d-meta"><span>KASHMIR</span><span class="d-sub">Houseboat • Tulips</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="ladakh"><span>💠</span><span class="d-meta"><span>LADAKH</span><span class="d-sub">Gompa • Prayer Wheel</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="darjeeling"><span>🍵</span><span class="d-meta"><span>DARJEELING</span><span class="d-sub">Bungalow • Toy Train</span></span></button>
+      <button class="mc dest-btn" type="button" data-p="planet2027"><span>🎆</span><span class="d-meta"><span>2027 MANDIR</span><span class="d-sub">River Bench Finale</span></span></button>
     </div>
     <div class="board-foot">
       <span>STARLIGHT RAIL</span>
@@ -432,7 +463,7 @@
   </div>
 </dialog>
 
-<!-- Exact Verbatim New Year 2027 Letter Book -->
+<!-- Verbatim New Year 2027 Letter Book -->
 <dialog id="letter-dialog" closedby="any" aria-labelledby="letter-title">
   <div class="letter-card">
     <h1 id="letter-title">THE LETTER</h1>
@@ -454,13 +485,14 @@
 
 <script src="js/three.min.js"></script>
 <script src="js/textures.js"></script>
+<script src="js/physics.js"></script>
 <script src="js/characters.js"></script>
 <script src="js/worlds.js"></script>
 <script>
 (() => {
   'use strict';
 
-  // Fallback light dismiss for <dialog closedby="any"> on older WebViews
+  // Light dismiss fallback for older WebViews
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
       d.addEventListener('click', (event) => {
@@ -472,7 +504,7 @@
     }
   }
 
-  // ---------- Audio Manager ----------
+  // ---------- Audio ----------
   const bgmMap = {
     intro: document.getElementById('bgm-intro'),
     space: document.getElementById('bgm-space'),
@@ -505,7 +537,7 @@
   renderer.toneMappingExposure = 1.18;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 320);
+  const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 360);
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -517,8 +549,8 @@
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 110;
-  keyLight.shadow.camera.left = -36; keyLight.shadow.camera.right = 36;
-  keyLight.shadow.camera.top = 36; keyLight.shadow.camera.bottom = -36;
+  keyLight.shadow.camera.left = -38; keyLight.shadow.camera.right = 38;
+  keyLight.shadow.camera.top = 38; keyLight.shadow.camera.bottom = -38;
   scene.add(hemi, keyLight);
 
   // ---------- DOM ----------
@@ -531,10 +563,17 @@
   const locPlaque = document.getElementById('loc-plaque');
   const taskPlaque = document.getElementById('task-plaque');
   const taskCount = document.getElementById('task-count');
+  const camHint = document.getElementById('cam-hint');
+  const toastEl = document.getElementById('toast');
+  const finaleBanner = document.getElementById('finale-banner');
   const emoteBar = document.getElementById('emote-bar');
-  const controls = document.getElementById('controls');
-  const ctxPrompt = document.getElementById('ctx-prompt');
-  const wcToast = document.getElementById('wc-toast');
+  const joystick = document.getElementById('joystick');
+  const joyKnob = document.getElementById('joy-knob');
+  const hotbar = document.getElementById('hotbar');
+  const rightCluster = document.getElementById('right-cluster');
+  const actionBtn = document.getElementById('action-btn');
+  const actionIco = actionBtn.querySelector('.a-ico');
+  const actionLbl = actionBtn.querySelector('.a-lbl');
   const trainHud = document.getElementById('train-hud');
   const routeFrom = document.getElementById('route-from');
   const routeTo = document.getElementById('route-to');
@@ -543,149 +582,218 @@
   const holdBtn = document.getElementById('hold-btn');
   const letterDialog = document.getElementById('letter-dialog');
   const ticketDialog = document.getElementById('ticket-dialog');
-  const joystick = document.getElementById('joystick');
-  const joyKnob = document.getElementById('joy-knob');
 
   const LABELS = {
-    station: 'STARLIGHT STATION',
-    japan: 'JAPAN',
-    lapland: 'LAPLAND',
-    kazakhstan: 'KAZAKHSTAN',
-    kashmir: 'KASHMIR',
-    ladakh: 'LADAKH',
-    darjeeling: 'DARJEELING',
-    planet2027: '2027 MANDIR'
+    station: 'STARLIGHT STATION', japan: 'JAPAN', lapland: 'LAPLAND',
+    kazakhstan: 'KAZAKHSTAN', kashmir: 'KASHMIR', ladakh: 'LADAKH',
+    darjeeling: 'DARJEELING', planet2027: '2027 MANDIR'
   };
+
+  let toastTimer = null;
+  function showToast(msg, tone = 'emerald', ms = 2400) {
+    toastEl.textContent = msg;
+    toastEl.className = `mc ${tone} show`;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
 
   // ---------- State ----------
   let mode = 'pond', activeWorld = null, worldMeta = null, currentPlanet = 'station';
   let t = 0, modeT = 0, letterOpened = false, promptShown = false;
-  let camYaw = 0, camZoom = 1.0, zoomIdx = 0;
-  const ZOOMS = [1.0, 0.58, 1.45];
+  let camYaw = 0, camPitch = 0.28, camZoom = 1.0, zoomIdx = 0;
+  const ZOOMS = [1.0, 0.58, 1.42];
   let expr = 'happy', waveTimer = 0, holdHands = false, taskDone = 0, taskTotal = 0;
-  let nextPlanetAfterTrain = 'japan', trainDuration = 3.4;
-  let sitting = false, nearCtx = null, wcTimer = null;
-  const player = { x: 0, y: 0, z: 4, vy: 0, yaw: Math.PI, walk: 0, ground: true };
-  const titli = { x: 1.4, y: 0, z: 4.1, yaw: Math.PI, walk: 0 };
-  let npcChar = null, titliChar = null, fwParts = [];
+  let nextPlanetAfterTrain = 'japan', trainDuration = 6.2;
+  let sitting = false, sitBench = null, activeInteract = null, nearAnimal = null;
+  let finaleShown = false, bellSwing = 0;
+  const player = { x: 0, y: 0, z: 4, vx: 0, vz: 0, vy: 0, yaw: Math.PI, walk: 0, ground: true, squash: 1 };
+  const titli = { x: 1.4, y: 0, z: 4.1, vy: 0, yaw: Math.PI, walk: 0, squash: 1 };
+  let npcChar = null, titliChar = null, fwParts = [], heartParts = [];
+
+  function setControlsVisible(v) {
+    [hud, joystick, hotbar, rightCluster, camHint].forEach(el => el.classList.toggle('hidden', !v));
+  }
 
   function wipeScene() {
     if (activeWorld) { scene.remove(activeWorld); activeWorld = null; }
     if (npcChar) { scene.remove(npcChar); npcChar = null; }
     if (titliChar) { scene.remove(titliChar); titliChar = null; }
     fwParts.forEach(f => scene.remove(f.pts)); fwParts = [];
-    worldMeta = null; sitting = false; nearCtx = null;
+    heartParts.forEach(h => scene.remove(h.mesh)); heartParts = [];
+    worldMeta = null; sitting = false; sitBench = null; activeInteract = null; nearAnimal = null;
+    finaleShown = false; bellSwing = 0;
     openBtn.classList.add('hidden');
     wonderPrompt.classList.remove('show');
     castleTitle.classList.remove('show');
-    ctxPrompt.classList.add('hidden');
-    wcToast.classList.add('hidden');
+    actionBtn.classList.add('hidden');
+    finaleBanner.classList.remove('show');
     emoteBar.classList.add('hidden');
     trainHud.classList.add('hidden');
+    toastEl.classList.remove('show');
+  }
+
+  function spawnHearts(x, y, z, count = 5) {
+    const pal = [0xff4d88, 0xff85bc, 0xffd466];
+    for (let i = 0; i < count; i++) {
+      const mesh = window.WWChars.createHeartMesh(pal[i % pal.length], 0.34 + Math.random() * 0.22);
+      mesh.position.set(x + (Math.random() - 0.5) * 1.4, y + Math.random() * 0.5, z + (Math.random() - 0.5) * 1.0);
+      scene.add(mesh);
+      heartParts.push({ mesh, vy: 1.4 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.8, life: 1.8 + Math.random() * 0.6, maxLife: 2.2 });
+    }
   }
 
   function spawnFirework(x, y, z) {
     const pal = [0xffd95e, 0xff70a6, 0x5ce1e6, 0xc77dff, 0xff9f68];
     const col = pal[Math.floor(Math.random() * pal.length)];
-    const cnt = 42, pos = new Float32Array(cnt * 3), vel = [];
+    const cnt = 52, pos = new Float32Array(cnt * 3), vel = [];
     for (let i = 0; i < cnt; i++) {
       pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
-      const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), sp = 5 + Math.random() * 7;
+      const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), sp = 5.5 + Math.random() * 7.5;
       vel.push([Math.sin(b) * Math.cos(a) * sp, Math.cos(b) * sp, Math.sin(b) * Math.sin(a) * sp]);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size: 0.72, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-    scene.add(pts); fwParts.push({ pts, vel, life: 1.6 });
-    sfx('firework', 0.42);
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size: 0.78, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(pts); fwParts.push({ pts, vel, life: 1.8 });
+    sfx('firework', 0.44);
   }
 
   function syncBoard() {
     document.querySelectorAll('.dest-btn').forEach(b => b.classList.toggle('here', b.dataset.p === currentPlanet));
   }
-
   function openTicketBoard() {
     if (mode !== 'station' && mode !== 'planet') return;
     syncBoard();
     if (!ticketDialog.open) ticketDialog.showModal();
   }
 
-  function setSitting(state) {
-    if (mode !== 'station' || !worldMeta?.benchPos) return;
-    sitting = state;
-    if (sitting) {
-      const bp = worldMeta.benchPos;
-      player.x = bp.x - 0.62; player.z = bp.z + 0.16; player.y = 0.06; player.yaw = 0; player.walk = 0;
-      titli.x = bp.x + 0.62; titli.z = bp.z + 0.16; titli.y = 0.06; titli.yaw = 0; titli.walk = 0;
-      expr = 'love';
-      camZoom = 0.56; camYaw = 0.24;
-      sfx('sit', 0.85); haptic(20);
-      ctxPrompt.textContent = '[ STAND UP ]';
-      ctxPrompt.classList.remove('hidden');
+  // ---------- Sitting Together on ANY Bench (Station + Riverside Finale!) ----------
+  function setSitting(state, benchData = null) {
+    if (state) {
+      const b = benchData || worldMeta?.benchPos;
+      if (!b) return;
+      sitting = true; sitBench = b;
+      const bx = b.bx ?? b.x, bz = b.bz ?? b.z, rot = b.rotY || 0;
+      const dirX = Math.sin(rot), dirZ = Math.cos(rot);
+      const sideX = Math.cos(rot), sideZ = -Math.sin(rot);
+      const baseY = worldMeta?.phys ? window.WWPhysics.sampleGroundY(worldMeta.phys, bx, bz, 0.5) : 0;
+      player.x = bx - sideX * 0.62 + dirX * 0.14;
+      player.z = bz - sideZ * 0.62 + dirZ * 0.14;
+      player.y = baseY + 0.08; player.yaw = rot; player.walk = 0; player.vx = 0; player.vz = 0;
+      titli.x = bx + sideX * 0.62 + dirX * 0.14;
+      titli.z = bz + sideZ * 0.62 + dirZ * 0.14;
+      titli.y = baseY + 0.08; titli.yaw = rot; titli.walk = 0;
+      expr = 'love'; holdHands = true; holdBtn.classList.add('active-slot');
+      sfx('sit', 0.85); haptic(22);
+      spawnHearts(bx, baseY + 3.0, bz, 6);
+
+      if (mode === 'planet' && currentPlanet === 'planet2027') {
+        // Trigger the HEARTFELT "Welcome to 2027!" Riverside Animation!
+        finaleShown = true;
+        if (worldMeta?.special?.s26) { worldMeta.special.s26.visible = false; worldMeta.special.s27.visible = true; }
+        spawnFirework(-8, 17, -24); spawnFirework(8, 18, -24); spawnFirework(0, 20, -26);
+        setTimeout(() => { if (sitting && currentPlanet === 'planet2027') { toastEl.classList.remove('show'); finaleBanner.classList.add('show'); } }, 450);
+      } else {
+        showToast('Cozy moment together ✨', 'pink', 2000);
+      }
     } else {
-      const bp = worldMeta.benchPos;
-      player.x = bp.x - 0.65; player.z = bp.z + 1.35; player.y = 0.24; player.yaw = Math.PI;
-      titli.x = bp.x + 0.65; titli.z = bp.z + 1.35; titli.y = 0.24; titli.yaw = Math.PI;
-      camZoom = ZOOMS[zoomIdx]; camYaw = 0;
+      sitting = false;
+      finaleBanner.classList.remove('show');
+      if (sitBench) {
+        const bx = sitBench.bx ?? sitBench.x, bz = sitBench.bz ?? sitBench.z, rot = sitBench.rotY || 0;
+        const dx = Math.sin(rot), dz = Math.cos(rot);
+        player.x = bx - Math.cos(rot) * 0.65 + dx * 1.65;
+        player.z = bz + Math.sin(rot) * 0.65 + dz * 1.65;
+        titli.x = bx + Math.cos(rot) * 0.65 + dx * 1.65;
+        titli.z = bz - Math.sin(rot) * 0.65 + dz * 1.65;
+      }
+      sitBench = null;
       sfx('sit', 0.5);
     }
   }
 
-  function useWc() {
-    sfx('sit', 0.72); haptic(18);
-    wcToast.classList.remove('hidden');
-    if (wcTimer) clearTimeout(wcTimer);
-    wcTimer = setTimeout(() => wcToast.classList.add('hidden'), 2000);
+  function handleContextAction() {
+    if (sitting) { setSitting(false); return; }
+    if (nearAnimal) {
+      nearAnimal.userData.happyT = 1.6;
+      spawnHearts(nearAnimal.position.x, nearAnimal.position.y + 1.8, nearAnimal.position.z, 4);
+      expr = 'love'; sfx('task_ding', 0.72); haptic(20);
+      showToast('So cute! 💕', 'pink', 1800);
+      return;
+    }
+    if (!activeInteract) return;
+    const it = activeInteract;
+    if (it.type === 'bench') setSitting(true, it.data);
+    else if (it.type === 'wc') { sfx('sit', 0.7); haptic(18); showToast('WC • Fresh & Ready! ✨', 'emerald'); }
+    else if (it.type === 'train') openTicketBoard();
+    else if (it.type === 'bell') {
+      bellSwing = 1.6; sfx('station_chime', 0.9); haptic(28);
+      spawnHearts(it.x, 3.0, it.z, 5); spawnFirework(it.x, 12, it.z - 6);
+      showToast('Temple Bell echoes a wish! 🔔', 'gold', 2400);
+    } else if (it.type === 'shrine_wish') {
+      sfx('castle_magic', 0.78); spawnHearts(player.x, player.y + 3.0, player.z, 6);
+      expr = 'love'; showToast('Your wish rose to the stars! 🏮', 'pink', 2400);
+    } else if (it.type === 'cocoa') {
+      sfx('task_ding', 0.75); spawnHearts(player.x, player.y + 2.8, player.z, 5);
+      showToast('Warm Hot Cocoa by the fire! ☕', 'gold', 2200);
+    } else if (it.type === 'tea' || it.type === 'chai') {
+      sfx('task_ding', 0.75); spawnHearts(player.x, player.y + 2.8, player.z, 5);
+      showToast('Fresh aromatic tea together! 🍵', 'emerald', 2200);
+    } else if (it.type === 'float_lantern') {
+      sfx('castle_magic', 0.75); spawnHearts(player.x, player.y + 2.6, player.z, 5);
+      showToast('Lotus lantern drifts on Dal Lake! 🪷', 'pink', 2400);
+    } else if (it.type === 'prayer_wheel') {
+      sfx('station_chime', 0.85); spawnHearts(player.x, player.y + 2.8, player.z, 5);
+      showToast('Peace & happiness blessed! 🎡', 'gold', 2400);
+    } else if (it.type === 'diya_shrine') {
+      sfx('castle_magic', 0.82); spawnFirework(-13.5, 16, -34); spawnHearts(player.x, player.y + 2.8, player.z, 6);
+      showToast('Sacred Mandir Diya lit for 2027! 🪔', 'gold', 2600);
+    }
   }
 
   // ---------- Stage Starters ----------
   function startPondIntro() {
     wipeScene(); mode = 'pond'; modeT = 0; letterOpened = false; promptShown = false;
-    document.body.classList.add('cinema');
-    hud.classList.add('hidden'); controls.classList.add('hidden'); skipBtn.classList.remove('hidden');
-    hemi.intensity = 0.72; keyLight.color.setHex(0xffdf99); keyLight.intensity = 0.95;
+    document.body.classList.add('cinema'); setControlsVisible(false); skipBtn.classList.remove('hidden');
+    hemi.intensity = 0.76; keyLight.color.setHex(0xffdf99); keyLight.intensity = 1.05;
     worldMeta = window.WWWorlds.buildIntroPond(scene); activeWorld = worldMeta.group;
     camera.position.set(0, 4.2, 16); camera.lookAt(0, 3.2, -10);
     curtain.classList.remove('clear');
-    setTimeout(() => { curtain.classList.add('clear'); playBgm('intro'); }, 580);
+    setTimeout(() => { curtain.classList.add('clear'); playBgm('intro'); }, 520);
   }
 
   function startCastleIntro() {
-    curtain.classList.remove('clear');
-    wonderPrompt.classList.remove('show'); openBtn.classList.add('hidden');
+    curtain.classList.remove('clear'); wonderPrompt.classList.remove('show'); openBtn.classList.add('hidden');
     setTimeout(() => {
       mode = 'castle'; wipeScene(); modeT = 0;
-      document.body.classList.add('cinema');
-      hud.classList.add('hidden'); controls.classList.add('hidden'); skipBtn.classList.remove('hidden');
-      hemi.color.setHex(0xd2dfff); hemi.intensity = 0.98; keyLight.color.setHex(0xffe09c); keyLight.intensity = 1.45;
+      document.body.classList.add('cinema'); setControlsVisible(false); skipBtn.classList.remove('hidden');
+      hemi.color.setHex(0xd2dfff); hemi.intensity = 1.02; keyLight.color.setHex(0xffe09c); keyLight.intensity = 1.48;
       worldMeta = window.WWWorlds.buildCastleIntro(scene); activeWorld = worldMeta.group;
       npcChar = window.WWChars.createCharacter('npc'); npcChar.position.set(-0.9, 0.9, 5.5); scene.add(npcChar);
       titliChar = window.WWChars.createCharacter('titli'); titliChar.position.set(0.9, 0.9, 5.5); scene.add(titliChar);
       camera.position.set(0, 12, 34); camera.lookAt(0, 8, -12);
-      sfx('castle_magic', 0.85);
-      curtain.classList.add('clear');
-      setTimeout(() => { if (mode === 'castle') castleTitle.classList.add('show'); }, 1000);
-      setTimeout(() => { if (mode === 'castle') spawnFirework(-9, 18, -14); }, 1250);
-      setTimeout(() => { if (mode === 'castle') spawnFirework(9, 19, -14); }, 1850);
-      setTimeout(() => { if (mode === 'castle') enterSpaceStation(); }, 5200);
-    }, 480);
+      sfx('castle_magic', 0.85); curtain.classList.add('clear');
+      setTimeout(() => { if (mode === 'castle') castleTitle.classList.add('show'); }, 900);
+      setTimeout(() => { if (mode === 'castle') spawnFirework(-9, 18, -14); }, 1200);
+      setTimeout(() => { if (mode === 'castle') spawnFirework(9, 19, -14); }, 1800);
+      setTimeout(() => { if (mode === 'castle') enterSpaceStation(); }, 4800);
+    }, 420);
   }
 
   function enterSpaceStation() {
-    curtain.classList.remove('clear');
-    skipBtn.classList.add('hidden');
+    curtain.classList.remove('clear'); skipBtn.classList.add('hidden');
     setTimeout(() => {
       mode = 'station'; wipeScene(); currentPlanet = 'station'; modeT = 0;
-      document.body.classList.remove('cinema');
-      hud.classList.remove('hidden'); controls.classList.remove('hidden');
+      document.body.classList.remove('cinema'); setControlsVisible(true);
       taskPlaque.classList.add('hidden'); locPlaque.textContent = LABELS.station;
-      hemi.color.setHex(0xc4d8ff); hemi.intensity = 1.02; keyLight.color.setHex(0xfff0cc); keyLight.intensity = 1.38;
+      hemi.color.setHex(0xc4d8ff); hemi.intensity = 1.06; keyLight.color.setHex(0xfff0cc); keyLight.intensity = 1.42;
       worldMeta = window.WWWorlds.buildSpaceHub(scene); activeWorld = worldMeta.group;
-      player.x = -0.8; player.y = 0.24; player.z = 2.6; player.yaw = Math.PI; camYaw = 0; camZoom = 1.0; zoomIdx = 0;
-      titli.x = 0.8; titli.y = 0.24; titli.z = 2.6; titli.yaw = Math.PI;
+      player.x = -0.6; player.y = 0.24; player.z = 2.8; player.vx = 0; player.vz = 0; player.vy = 0; player.yaw = Math.PI;
+      camYaw = 0; camPitch = 0.26; camZoom = 1.0; zoomIdx = 0;
+      titli.x = 0.9; titli.y = 0.24; titli.z = 2.8; titli.yaw = Math.PI;
       npcChar = window.WWChars.createCharacter('npc'); scene.add(npcChar);
       titliChar = window.WWChars.createCharacter('titli'); scene.add(titliChar);
       syncBoard(); playBgm('space'); curtain.classList.add('clear');
-    }, 380);
+    }, 340);
   }
 
   function boardTrainTo(planetId) {
@@ -694,61 +802,54 @@
     const fromLabel = LABELS[currentPlanet] || 'STATION';
     const toLabel = LABELS[planetId] || planetId.toUpperCase();
     nextPlanetAfterTrain = planetId;
-    sfx('station_chime', 0.82);
-    curtain.classList.remove('clear');
+    sfx('station_chime', 0.85); curtain.classList.remove('clear');
     setTimeout(() => {
       mode = 'train'; wipeScene(); modeT = 0;
-      document.body.classList.add('cinema');
-      hud.classList.add('hidden'); controls.classList.add('hidden'); skipBtn.classList.add('hidden');
-      routeFrom.textContent = fromLabel;
-      routeTo.textContent = toLabel;
-      routeProgress.value = 0;
-      routeTrainIcon.style.left = '0%';
+      document.body.classList.add('cinema'); setControlsVisible(false); skipBtn.classList.add('hidden');
+      routeFrom.textContent = fromLabel; routeTo.textContent = toLabel;
+      routeProgress.value = 0; routeTrainIcon.style.left = '0%';
       trainHud.classList.remove('hidden');
-      hemi.color.setHex(0xc8d4ff); hemi.intensity = 0.95; keyLight.color.setHex(0xffdf99); keyLight.intensity = 1.35;
+      hemi.color.setHex(0xd4dcff); hemi.intensity = 1.05; keyLight.color.setHex(0xffe49e); keyLight.intensity = 1.5;
       worldMeta = window.WWWorlds.buildTrainRide(scene); activeWorld = worldMeta.group;
-      sfx('train_whistle', 0.72); playBgm('space');
-      curtain.classList.add('clear');
+      sfx('train_whistle', 0.72); playBgm('space'); curtain.classList.add('clear');
       setTimeout(() => {
         if (mode !== 'train') return;
         if (nextPlanetAfterTrain === 'station') enterSpaceStation();
         else arriveOnPlanet(nextPlanetAfterTrain);
       }, trainDuration * 1000);
-    }, 360);
+    }, 340);
   }
 
   function arriveOnPlanet(id) {
-    curtain.classList.remove('clear');
-    skipBtn.classList.add('hidden');
+    curtain.classList.remove('clear'); skipBtn.classList.add('hidden');
     setTimeout(() => {
       mode = 'planet'; wipeScene(); currentPlanet = id; modeT = 0;
-      document.body.classList.remove('cinema');
-      hud.classList.remove('hidden'); controls.classList.remove('hidden');
+      document.body.classList.remove('cinema'); setControlsVisible(true);
       locPlaque.textContent = LABELS[id] || id.toUpperCase();
       const dark = (id === 'lapland' || id === 'planet2027');
-      hemi.color.setHex(dark ? 0xa6caff : 0xffffff); hemi.intensity = dark ? 0.95 : 1.2;
+      hemi.color.setHex(dark ? 0xa6caff : 0xffffff); hemi.intensity = dark ? 1.02 : 1.25;
       keyLight.color.setHex(id === 'kashmir' ? 0xffc896 : (dark ? 0xffe6b2 : 0xfff7dc));
-      keyLight.intensity = dark ? 1.08 : 1.55;
+      keyLight.intensity = dark ? 1.15 : 1.58;
       worldMeta = window.WWWorlds.buildPlanet(scene, id); activeWorld = worldMeta.group;
       taskDone = 0; taskTotal = worldMeta.collectibles.length;
       if (taskTotal > 0) { taskPlaque.classList.remove('hidden'); taskCount.textContent = `${worldMeta.taskIcon} 0/${taskTotal}`; }
       else taskPlaque.classList.add('hidden');
-      player.x = -0.8; player.y = 0; player.z = 8.2; player.yaw = Math.PI; camYaw = 0; camZoom = 1.0; zoomIdx = 0;
-      titli.x = -0.8 - (holdHands ? 0.92 : 1.5); titli.y = 0; titli.z = 8.2; titli.yaw = Math.PI;
+      player.x = -0.7; player.y = 0; player.z = 5.2; player.vx = 0; player.vz = 0; player.vy = 0; player.yaw = Math.PI;
+      camYaw = 0; camPitch = 0.28; camZoom = 1.0; zoomIdx = 0;
+      titli.x = -0.7 - (holdHands ? 0.92 : 1.5); titli.y = 0; titli.z = 5.2; titli.yaw = Math.PI;
       npcChar = window.WWChars.createCharacter('npc'); scene.add(npcChar);
       titliChar = window.WWChars.createCharacter('titli'); scene.add(titliChar);
       if (id === 'planet2027') {
         holdHands = true; holdBtn.classList.add('active-slot'); expr = 'love';
-        setTimeout(() => {
-          if (worldMeta?.special?.s26) { worldMeta.special.s26.visible = false; worldMeta.special.s27.visible = true; }
-          spawnFirework(-8, 16, -20); spawnFirework(8, 17, -20);
-        }, 2800);
+        showToast('Walk to the River Bench & tap SIT ✨', 'gold', 3400);
+      } else {
+        showToast(`${worldMeta.taskIcon} ${worldMeta.taskTitle}!`, 'gold', 2600);
       }
       syncBoard(); playBgm(worldMeta.bgm); curtain.classList.add('clear');
-    }, 360);
+    }, 340);
   }
 
-  // ---------- Touch & UI Handlers ----------
+  // ---------- DUAL-THUMB BATTLE-ROYALE TOUCH CONTROLS ----------
   const joy = { on: false, dx: 0, dy: 0, id: null };
   function setJoy(cx, cy) {
     const r = joystick.getBoundingClientRect(), mr = r.width * 0.34;
@@ -759,46 +860,69 @@
     joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
   }
   joystick.addEventListener('pointerdown', e => {
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();
     if (sitting) setSitting(false);
     joy.on = true; joy.id = e.pointerId; joystick.setPointerCapture(e.pointerId); setJoy(e.clientX, e.clientY);
   });
   joystick.addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) setJoy(e.clientX, e.clientY); });
-  const endJoy = () => { joy.on = false; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(-50%, -50%)'; };
+  const endJoy = e => { if (e.pointerId === joy.id || !e) { joy.on = false; joy.id = null; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(-50%, -50%)'; } };
   joystick.addEventListener('pointerup', endJoy); joystick.addEventListener('pointercancel', endJoy);
 
-  let drag = { on: false, x: 0, id: null };
+  // Full Right-Thumb 2D Camera Orbit (Horizontal Yaw + Vertical Pitch!) + Pinch-to-Zoom!
+  const activeTouches = new Map();
+  let lastPinchD = 0;
   canvas.addEventListener('pointerdown', e => {
-    drag = { on: true, x: e.clientX, id: e.pointerId };
-    if (mode === 'planet' && currentPlanet === 'planet2027') {
-      spawnFirework((Math.random() - 0.5) * 20, 12 + Math.random() * 10, -20);
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activeTouches.size === 2) {
+      const pts = [...activeTouches.values()];
+      lastPinchD = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+    if (mode === 'planet' && currentPlanet === 'planet2027' && activeTouches.size === 1) {
+      spawnFirework((Math.random() - 0.5) * 20, 12 + Math.random() * 10, -22);
     }
   });
   canvas.addEventListener('pointermove', e => {
-    if (!drag.on || e.pointerId !== drag.id) return;
-    camYaw -= (e.clientX - drag.x) * 0.008; drag.x = e.clientX;
+    if (!activeTouches.has(e.pointerId)) return;
+    const prev = activeTouches.get(e.pointerId);
+    if (activeTouches.size === 1) {
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      camYaw -= dx * 0.0075;
+      camPitch = Math.max(0.06, Math.min(1.08, camPitch + dy * 0.0058));
+    } else if (activeTouches.size === 2) {
+      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = [...activeTouches.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchD > 0) camZoom = Math.max(0.48, Math.min(1.75, camZoom * (lastPinchD / Math.max(10, d))));
+      lastPinchD = d;
+      return;
+    }
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   });
-  canvas.addEventListener('pointerup', () => { drag.on = false; });
-  canvas.addEventListener('pointercancel', () => { drag.on = false; });
+  const endTouch = e => { activeTouches.delete(e.pointerId); if (activeTouches.size < 2) lastPinchD = 0; };
+  canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointercancel', endTouch);
 
+  // Action & UI Buttons
+  actionBtn.addEventListener('click', handleContextAction);
   document.getElementById('jump-btn').addEventListener('click', () => {
     if (sitting) { setSitting(false); return; }
-    if (player.ground) { player.vy = 8.0; player.ground = false; haptic(14); }
+    if (player.ground) {
+      player.vy = 9.0; player.ground = false; player.squash = 1.24;
+      haptic(14);
+      setTimeout(() => { if (!sitting) titli.vy = 8.4; }, 110);
+    }
   });
+  document.getElementById('cam-reset-btn').addEventListener('click', () => { camYaw = 0; camPitch = 0.28; camZoom = 1.0; zoomIdx = 0; });
   holdBtn.addEventListener('click', () => {
     holdHands = !holdHands; holdBtn.classList.toggle('active-slot', holdHands);
     expr = holdHands ? 'love' : 'happy'; haptic(18);
+    if (holdHands) spawnHearts(player.x, player.y + 2.8, player.z, 4);
   });
-  document.getElementById('zoom-btn').addEventListener('click', () => {
-    zoomIdx = (zoomIdx + 1) % ZOOMS.length; camZoom = ZOOMS[zoomIdx];
-  });
+  document.getElementById('zoom-btn').addEventListener('click', () => { zoomIdx = (zoomIdx + 1) % ZOOMS.length; camZoom = ZOOMS[zoomIdx]; });
   document.getElementById('emote-toggle').addEventListener('click', () => emoteBar.classList.toggle('hidden'));
   document.querySelectorAll('.emote-btn').forEach(b => b.addEventListener('click', () => {
     const e = b.dataset.e;
     if (e === 'wave') { waveTimer = 2.4; expr = 'happy'; }
-    else expr = e;
-    camZoom = 0.62; zoomIdx = 1;
-    setTimeout(() => { if (!sitting) { camZoom = 1.0; zoomIdx = 0; } }, 1800);
+    else { expr = e; if (e === 'love') spawnHearts(player.x, player.y + 2.9, player.z, 5); }
     emoteBar.classList.add('hidden');
   }));
 
@@ -807,12 +931,13 @@
   document.getElementById('ticket-close').addEventListener('click', () => ticketDialog.close());
   document.querySelectorAll('.dest-btn').forEach(b => b.addEventListener('click', () => boardTrainTo(b.dataset.p)));
 
-  ctxPrompt.addEventListener('click', () => {
-    if (sitting) { setSitting(false); return; }
-    if (nearCtx === 'bench') setSitting(true);
-    else if (nearCtx === 'wc') useWc();
-    else if (nearCtx === 'train') openTicketBoard();
+  document.getElementById('finale-fw-btn').addEventListener('click', () => {
+    spawnFirework((Math.random() - 0.5) * 18, 15 + Math.random() * 6, -22);
+    spawnFirework((Math.random() - 0.5) * 18, 16 + Math.random() * 6, -24);
+    spawnHearts(0, 3.0, -1.6, 6);
   });
+  document.getElementById('finale-letter-btn').addEventListener('click', () => letterDialog.showModal());
+  document.getElementById('finale-stand-btn').addEventListener('click', () => setSitting(false));
 
   openBtn.addEventListener('click', () => {
     letterOpened = true; openBtn.classList.add('hidden'); sfx('castle_magic', 0.55); haptic(24);
@@ -822,8 +947,7 @@
   document.getElementById('letter-close').addEventListener('click', () => {
     letterDialog.close();
     if (mode === 'pond' && !promptShown) {
-      promptShown = true;
-      setTimeout(() => { if (mode === 'pond') wonderPrompt.classList.add('show'); }, 700);
+      promptShown = true; setTimeout(() => { if (mode === 'pond') wonderPrompt.classList.add('show'); }, 650);
     }
   });
   document.getElementById('go-wonder-btn').addEventListener('click', startCastleIntro);
@@ -844,26 +968,41 @@
   window.__npcTitliPause = () => { paused = true; Object.values(bgmMap).forEach(a => a.pause()); };
   window.__npcTitliResume = () => { paused = false; if (soundOn && curBgm) curBgm.play().catch(() => {}); };
 
-  // ---------- Main Loop ----------
-  function animFall(pts, dt) {
-    const a = pts.geometry.attributes.position.array, { spread, minY, maxY } = pts.userData;
-    for (let i = 0; i < a.length; i += 3) {
-      a[i + 1] -= dt * 1.4; a[i] += Math.sin(t + i) * dt * 0.45;
-      if (a[i + 1] < minY) { a[i + 1] = maxY; a[i] = (Math.random() - 0.5) * spread; }
-    }
-    pts.geometry.attributes.position.needsUpdate = true;
-  }
-
+  // ---------- Main Tick Loop ----------
   let lastTs = performance.now();
   function tick(dt) {
     t += dt; modeT += dt; waveTimer = Math.max(0, waveTimer - dt);
 
-    // Animate Star-Fantasy Milky Way Shader Dome across Space, Train, Castle, Lapland & 2027!
-    if (worldMeta?.dome?.material?.uniforms?.uTime) {
-      worldMeta.dome.material.uniforms.uTime.value = t;
+    // Update sky dome shader, animated GLSL rivers & real 3D tumbling petals/leaves!
+    if (worldMeta?.dome?.material?.uniforms?.uTime) worldMeta.dome.material.uniforms.uTime.value = t;
+    if (worldMeta?.waters) worldMeta.waters.forEach(w => { if (w.material?.uniforms?.uTime) w.material.uniforms.uTime.value = t; });
+    if (worldMeta?.petalSystems) worldMeta.petalSystems.forEach(ps => window.WWWorlds.updatePetalSystem(ps, t, dt));
+
+    // Update Orbiting Solar System! (Sun in center + all 7 planets orbiting!)
+    if (worldMeta?.solar) {
+      const s = worldMeta.solar;
+      s.sun.rotation.y += dt * 0.25;
+      if (s.sun.material?.uniforms?.uTime) s.sun.material.uniforms.uTime.value = t;
+      s.corona1.material.rotation = t * 0.12;
+      s.orbitPlanets.forEach(p => {
+        p.angle += dt * p.def.sp;
+        p.group.position.set(Math.cos(p.angle) * p.def.r, Math.sin(t * 0.6 + p.def.ang) * 0.8, Math.sin(p.angle) * p.def.r);
+        p.group.rotation.y += dt * 0.5;
+        p.moon.position.set(Math.cos(t * 1.4 + p.def.ang) * p.def.sz * 1.75, Math.sin(t * 1.4) * 0.35, Math.sin(t * 1.4 + p.def.ang) * p.def.sz * 1.75);
+      });
     }
 
-    // Update fireworks
+    // Update Floating 3D Hearts
+    for (let i = heartParts.length - 1; i >= 0; i--) {
+      const h = heartParts[i]; h.life -= dt;
+      h.mesh.position.y += h.vy * dt;
+      h.mesh.position.x += h.vx * dt + Math.sin(t * 4 + i) * 0.01;
+      h.mesh.rotation.y += dt * 2.4;
+      h.mesh.scale.setScalar(Math.max(0.01, (h.life / h.maxLife) * 0.6));
+      if (h.life <= 0) { scene.remove(h.mesh); heartParts.splice(i, 1); }
+    }
+
+    // Update Fireworks
     for (let i = fwParts.length - 1; i >= 0; i--) {
       const f = fwParts[i], ar = f.pts.geometry.attributes.position.array; f.life -= dt;
       for (let j = 0; j < f.vel.length; j++) {
@@ -871,142 +1010,175 @@
         f.vel[j][1] -= 4.5 * dt;
       }
       f.pts.geometry.attributes.position.needsUpdate = true;
-      f.pts.material.opacity = Math.max(0, f.life / 1.6);
+      f.pts.material.opacity = Math.max(0, f.life / 1.8);
       if (f.life <= 0) { scene.remove(f.pts); fwParts.splice(i, 1); }
     }
 
     if (mode === 'pond' && worldMeta) {
-      animFall(worldMeta.petals, dt);
-      worldMeta.lotuses.forEach((l, i) => { l.position.y = 0.05 + Math.sin(t * 1.5 + i) * 0.04; });
+      worldMeta.lotuses.forEach((l, i) => { l.position.y = 0.08 + Math.sin(t * 1.5 + i) * 0.04; });
       const owl = worldMeta.owl, pig = worldMeta.pigeon;
-      owl.userData.wingL.rotation.z = Math.sin(t * 8) * 0.48;
-      owl.userData.wingR.rotation.z = -Math.sin(t * 8) * 0.48;
+      owl.userData.wingL.rotation.z = Math.sin(t * 8) * 0.48; owl.userData.wingR.rotation.z = -Math.sin(t * 8) * 0.48;
       if (modeT > 1.5) {
         const u = Math.min(1, (modeT - 1.5) / 3.6);
-        owl.position.set(-8.2 + u * 20, 5.2 + u * 18, -8.6 - u * 18);
-        owl.rotation.y = 0.65;
+        owl.position.set(-8.2 + u * 20, 5.2 + u * 18, -8.6 - u * 18); owl.rotation.y = 0.65;
         if (modeT < 1.62) sfx('owl_fly', 0.7);
       }
       if (modeT > 3.6) {
-        pig.visible = true;
-        if (modeT < 3.72) sfx('pigeon', 0.7);
-        pig.userData.wingL.rotation.z = Math.sin(t * 12) * 0.5;
-        pig.userData.wingR.rotation.z = -Math.sin(t * 12) * 0.5;
+        pig.visible = true; if (modeT < 3.72) sfx('pigeon', 0.7);
+        pig.userData.wingL.rotation.z = Math.sin(t * 12) * 0.5; pig.userData.wingR.rotation.z = -Math.sin(t * 12) * 0.5;
         pig.position.lerp(new THREE.Vector3(0, 3.6, 12.1), Math.min(1, dt * 2.1));
         pig.lookAt(camera.position);
-        const bl = (t % 2.8) < 0.14;
-        pig.userData.eyes.forEach(e => { e.scale.y = bl ? 0.14 : 1; });
+        const bl = (t % 2.8) < 0.14; pig.userData.eyes.forEach(e => { e.scale.y = bl ? 0.14 : 1; });
         if (modeT > 5.4 && !letterOpened) openBtn.classList.remove('hidden');
       }
       if (modeT > 11.5 && !promptShown) { promptShown = true; wonderPrompt.classList.add('show'); }
       camera.lookAt(0, 3.6 + Math.min(1.8, modeT * 0.25), -8);
+
     } else if (mode === 'castle' && worldMeta) {
       const arc = worldMeta.arcPts;
       const idx = Math.min(arc.length - 1, Math.floor((modeT / 3.2) * arc.length));
       worldMeta.comet.position.copy(arc[idx]);
-      animFall(worldMeta.fx, dt);
       camera.position.lerp(new THREE.Vector3(0, 6.2, 16.5), Math.min(1, dt * 0.65));
       camera.lookAt(0, 7.2, -12);
       if (npcChar && titliChar) {
         window.WWChars.updateCharacter(npcChar, dt, 0, 'celebrate', 1, true);
         window.WWChars.updateCharacter(titliChar, dt, 0, 'happy', -1, true);
       }
+
     } else if (mode === 'train' && worldMeta) {
-      animFall(worldMeta.neb, dt * 4); animFall(worldMeta.neb2, dt * 4);
-      worldMeta.train.position.y = 0.1 + Math.sin(t * 14) * 0.05;
+      // CUTE TRAIN ORBITING AROUND THE BLAZING SUN & ALL 7 PLANETS!
+      const ang = modeT * 0.34;
+      const R = worldMeta.railR || 26.5;
+      const tx = Math.cos(ang) * R, tz = Math.sin(ang) * R;
+      worldMeta.train.position.set(tx, 4.35 + Math.sin(t * 10) * 0.06, tz);
+      worldMeta.train.rotation.y = -ang;
+      window.WWWorlds.updateCuteTrain(worldMeta.train, dt, 1.35);
+
       const pct = Math.min(100, (modeT / trainDuration) * 100);
-      routeProgress.value = pct;
-      routeTrainIcon.style.left = pct.toFixed(1) + '%';
-      camera.position.set(8.8 + Math.sin(modeT * 0.5) * 2.0, 4.1, 6.8);
-      camera.lookAt(0, 1.5, -0.5);
+      routeProgress.value = pct; routeTrainIcon.style.left = pct.toFixed(1) + '%';
+      // Sweeping cinematic angle showing cute train in foreground + glowing Sun & ALL 7 planets right behind!
+      const cA = ang - 0.34;
+      camera.position.set(Math.cos(cA) * (R + 14.5), 11.2, Math.sin(cA) * (R + 14.5));
+      camera.lookAt(tx * 0.32, 3.0, tz * 0.32);
+
     } else if ((mode === 'station' || mode === 'planet') && npcChar && titliChar) {
-      if (mode === 'station' && worldMeta?.planets) {
-        worldMeta.planets.forEach((p, idx) => { p.mesh.rotation.y += dt * (0.2 + idx * 0.03); });
-      }
+      if (mode === 'station' && worldMeta?.train) window.WWWorlds.updateCuteTrain(worldMeta.train, dt, 0.25);
+
+      const phys = worldMeta?.phys;
       if (!sitting) {
-        if (Math.hypot(joy.dx, joy.dy) > 0.08) {
-          const len = Math.min(1, Math.hypot(joy.dx, joy.dy));
+        const joyMag = Math.hypot(joy.dx, joy.dy);
+        const onIce = phys && window.WWPhysics.isOnIce(phys, player.x, player.z);
+        if (joyMag > 0.08) {
+          const len = Math.min(1, joyMag);
           const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
-          const mx = (joy.dx * cosY + joy.dy * sinY) / Math.hypot(joy.dx, joy.dy);
-          const mz = (-joy.dx * sinY + joy.dy * cosY) / Math.hypot(joy.dx, joy.dy);
-          if (mode === 'station') {
-            player.x = Math.max(-9.2, Math.min(9.2, player.x + mx * 7.4 * len * dt));
-            player.z = Math.max(-1.9, Math.min(4.8, player.z + mz * 7.4 * len * dt));
-          } else {
-            player.x = Math.max(-34, Math.min(34, player.x + mx * 7.8 * len * dt));
-            player.z = Math.max(-34, Math.min(34, player.z + mz * 7.8 * len * dt));
-          }
-          player.yaw = Math.atan2(mx, mz); player.walk += dt;
-        } else player.walk = 0;
+          const ix = (joy.dx * cosY + joy.dy * sinY) / joyMag;
+          const iz = (-joy.dx * sinY + joy.dy * cosY) / joyMag;
+          const maxSp = onIce ? 9.6 : 7.8;
+          const accel = onIce ? 3.5 : 14.0;
+          player.vx += (ix * maxSp * len - player.vx) * Math.min(1, dt * accel);
+          player.vz += (iz * maxSp * len - player.vz) * Math.min(1, dt * accel);
+          player.yaw = Math.atan2(ix, iz);
+          player.walk += dt * (onIce ? 0.5 : 1.0);
+        } else {
+          const drag = onIce ? 1.8 : 13.0;
+          player.vx *= Math.max(0, 1 - dt * drag);
+          player.vz *= Math.max(0, 1 - dt * drag);
+          if (Math.hypot(player.vx, player.vz) < 0.2) player.walk = 0;
+        }
 
-        player.vy -= 22 * dt; player.y += player.vy * dt;
-        const gy = mode === 'station' ? 0.24 : 0;
-        if (player.y <= gy) { player.y = gy; player.vy = 0; player.ground = true; }
+        // REAL Sliding Wall & Water Physics!
+        const res = window.WWPhysics.resolve(phys, player.x + player.vx * dt, player.z + player.vz * dt, player.y, 0.48);
+        player.x = res.x; player.z = res.z;
 
-        const sx = Math.cos(player.yaw) * (holdHands ? 0.92 : 1.5), sz = -Math.sin(player.yaw) * (holdHands ? 0.92 : 1.5);
-        const dx = (player.x + sx) - titli.x, dz = (player.z + sz) - titli.z, d = Math.hypot(dx, dz);
-        if (d > 0.14) { titli.x += (dx / d) * Math.min(d, 8.2 * dt); titli.z += (dz / d) * Math.min(d, 8.2 * dt); titli.yaw = Math.atan2(dx, dz); titli.walk += dt; }
-        else { titli.yaw = player.yaw; titli.walk = player.walk; }
-        titli.y = player.y;
+        // REAL Height Physics (Arched Bridges, Temple Steps, Houseboat Deck, Raised Floors!)
+        const gy = window.WWPhysics.sampleGroundY(phys, player.x, player.z, player.y);
+        player.vy -= 24 * dt;
+        player.y += player.vy * dt;
+        if (player.y <= gy) {
+          if (!player.ground && player.vy < -4) player.squash = 0.78;
+          player.y = gy; player.vy = 0; player.ground = true;
+        } else if (player.y - gy < 0.25 && player.vy <= 0) {
+          player.y = gy; player.vy = 0; player.ground = true;
+        }
+
+        // Smooth Spring-Follow Companion AI for Titli!
+        const sx = Math.cos(player.yaw) * (holdHands ? 0.92 : 1.55);
+        const sz = -Math.sin(player.yaw) * (holdHands ? 0.92 : 1.55);
+        const tx = player.x + sx, tz = player.z + sz;
+        const dx = tx - titli.x, dz = tz - titli.z, d = Math.hypot(dx, dz);
+        if (d > 0.16) {
+          const step = Math.min(d, (d > 3.5 ? 10.5 : 7.8) * dt);
+          const tr = window.WWPhysics.resolve(phys, titli.x + (dx / d) * step, titli.z + (dz / d) * step, titli.y, 0.42);
+          titli.x = tr.x; titli.z = tr.z;
+          titli.yaw = Math.atan2(dx, dz);
+          titli.walk += dt;
+        } else {
+          titli.yaw = player.yaw; titli.walk = player.walk;
+        }
+        const tGy = window.WWPhysics.sampleGroundY(phys, titli.x, titli.z, titli.y);
+        titli.vy -= 24 * dt; titli.y += titli.vy * dt;
+        if (titli.y <= tGy) { titli.y = tGy; titli.vy = 0; }
       }
 
+      player.squash += (1 - player.squash) * Math.min(1, dt * 10);
       npcChar.position.set(player.x, player.y, player.z); npcChar.rotation.y = player.yaw;
       titliChar.position.set(titli.x, titli.y, titli.z); titliChar.rotation.y = titli.yaw;
-      window.WWChars.updateCharacter(npcChar, dt, player.walk, expr, holdHands ? -1 : 0, waveTimer > 0);
-      window.WWChars.updateCharacter(titliChar, dt, titli.walk, expr, holdHands ? 1 : 0, waveTimer > 0);
+      window.WWChars.updateCharacter(npcChar, dt, player.walk, expr, holdHands ? -1 : 0, waveTimer > 0, {
+        sitting, leanDir: sitting ? -1 : 0, lookY: sitting ? -0.22 : 0, airborne: !player.ground, squash: player.squash
+      });
+      window.WWChars.updateCharacter(titliChar, dt, titli.walk, expr, holdHands ? 1 : 0, waveTimer > 0, {
+        sitting, leanDir: sitting ? 1 : 0, lookY: sitting ? 0.22 : 0, airborne: !player.ground
+      });
 
+      // Right-Side Contextual Action Button (Bench, Temple Bell, Cocoa, Chai, Prayer Wheel, Pet Animal, WC, Train!)
       if (sitting) {
-        // Cozy bent-leg seated pose on the station waiting bench!
-        [npcChar, titliChar].forEach(ch => {
-          ch.userData.legL.hip.rotation.x = -1.45;
-          ch.userData.legR.hip.rotation.x = -1.45;
-          ch.userData.legL.knee.rotation.x = 1.45;
-          ch.userData.legR.knee.rotation.x = 1.45;
-        });
-      }
-
-      // Station proximity context prompts: Bench [SIT], Washroom [WC], Train [BOARD]
-      if (mode === 'station' && worldMeta) {
-        if (sitting) {
-          nearCtx = 'bench';
-          ctxPrompt.textContent = '[ STAND UP ]';
-          ctxPrompt.classList.remove('hidden');
-        } else {
-          const dBench = Math.hypot(player.x - worldMeta.benchPos.x, player.z - worldMeta.benchPos.z);
-          const dWc = Math.hypot(player.x - worldMeta.wcPos.x, player.z - worldMeta.wcPos.z);
-          if (dBench < 2.8) {
-            nearCtx = 'bench'; ctxPrompt.textContent = '[ SIT ]'; ctxPrompt.classList.remove('hidden');
-          } else if (dWc < 2.8) {
-            nearCtx = 'wc'; ctxPrompt.textContent = '[ WC ]'; ctxPrompt.classList.remove('hidden');
-          } else if (player.z < -0.5) {
-            nearCtx = 'train'; ctxPrompt.textContent = '[ BOARD TRAIN ]'; ctxPrompt.classList.remove('hidden');
-          } else {
-            nearCtx = null; ctxPrompt.classList.add('hidden');
+        actionIco.textContent = '🚶'; actionLbl.textContent = 'STAND'; actionBtn.classList.remove('hidden');
+      } else {
+        nearAnimal = null;
+        if (worldMeta?.animals) {
+          for (const a of worldMeta.animals) {
+            if (a.userData?.kind === 'quad' && Math.hypot(player.x - a.position.x, player.z - a.position.z) < 2.9) { nearAnimal = a; break; }
           }
         }
-      } else {
-        nearCtx = null; ctxPrompt.classList.add('hidden');
+        activeInteract = window.WWPhysics.findNearestInteract(phys, player.x, player.z);
+        if (nearAnimal) {
+          actionIco.textContent = '💕'; actionLbl.textContent = 'PET'; actionBtn.classList.remove('hidden');
+        } else if (activeInteract) {
+          actionIco.textContent = activeInteract.icon;
+          actionLbl.textContent = activeInteract.label.split(' ')[0];
+          actionBtn.classList.remove('hidden');
+        } else {
+          actionBtn.classList.add('hidden');
+        }
       }
 
-      // Collectibles task check
+      // Collectibles
       if (worldMeta?.collectibles) {
         worldMeta.collectibles.forEach((c, idx) => {
           if (c.userData.collected) return;
-          c.rotation.y += dt * 2; c.position.y = c.userData.baseY + Math.sin(t * 2.5 + idx) * 0.22;
-          if (Math.hypot(player.x - c.position.x, player.z - c.position.z) < 1.8) {
+          c.rotation.y += dt * 2.1;
+          c.position.y = c.userData.baseY + Math.sin(t * 2.6 + idx) * 0.24;
+          if (Math.hypot(player.x - c.position.x, player.z - c.position.z) < 2.0) {
             c.userData.collected = true; c.visible = false; taskDone++;
             taskCount.textContent = `${worldMeta.taskIcon} ${taskDone}/${taskTotal}`;
-            sfx('task_ding', 0.8); haptic(28);
+            sfx('task_ding', 0.82); haptic(28);
+            spawnHearts(c.position.x, c.position.y + 0.6, c.position.z, 3);
             if (taskDone === taskTotal) {
-              expr = 'love'; waveTimer = 3;
-              spawnFirework(player.x, 11, player.z - 8); spawnFirework(player.x + 5, 13, player.z - 10);
+              expr = 'love'; waveTimer = 3.2;
+              spawnFirework(player.x, 12, player.z - 9); spawnFirework(player.x + 5, 14, player.z - 10);
+              showToast(`All ${taskTotal} done! Happy moments! 🎉`, 'gold', 3200);
             }
           }
         });
       }
 
-      // Living planet details
-      if (worldMeta?.particles) worldMeta.particles.forEach(p => animFall(p.pts, dt));
+      // Living World Wildlife, Auroras, Toy Train, Temple Bell, Lanterns!
+      if (worldMeta?.animals) worldMeta.animals.forEach(a => window.WWChars.updateAnimal(a, t, dt));
+      if (worldMeta?.special?.bell && bellSwing > 0) {
+        bellSwing = Math.max(0, bellSwing - dt * 0.8);
+        worldMeta.special.bell.rotation.z = Math.sin(t * 14) * bellSwing * 0.35;
+      }
+      if (worldMeta?.special?.fire) worldMeta.special.fire.scale.y = 0.85 + Math.sin(t * 16) * 0.25;
       if (worldMeta?.special?.auroras) worldMeta.special.auroras.forEach((a, idx) => {
         const ar = a.geometry.attributes.position.array;
         for (let i = 0; i < ar.length; i += 3) ar[i + 2] = Math.sin(ar[i] * 0.08 + t * (1 + idx * 0.3)) * 5.0;
@@ -1014,19 +1186,42 @@
       });
       if (worldMeta?.special?.toyTrain) {
         const ta = t * 0.45;
-        worldMeta.special.toyTrain.position.set(Math.cos(ta) * 11.6, 0.08, -4 + Math.sin(ta) * 11.6);
+        worldMeta.special.toyTrain.position.set(Math.cos(ta) * 11.7, 0.14, -4 + Math.sin(ta) * 11.7);
         worldMeta.special.toyTrain.rotation.y = -ta;
+        window.WWWorlds.updateCuteTrain(worldMeta.special.toyTrain, dt, 1.0);
       }
       if (worldMeta?.special?.flags) worldMeta.special.flags.forEach((f, i) => { f.rotation.x = Math.sin(t * 4 + i * 0.5) * 0.28; });
-      if (mode === 'planet' && currentPlanet === 'planet2027' && Math.random() < dt * 0.9) {
-        spawnFirework((Math.random() - 0.5) * 24, 12 + Math.random() * 10, -22);
+      if (worldMeta?.floatingLanterns) worldMeta.floatingLanterns.forEach(fl => {
+        fl.position.y = fl.userData.baseY + Math.sin(t * 1.4 + fl.userData.ph) * 0.06;
+        fl.position.x = fl.userData.baseX + Math.sin(t * 0.2 + fl.userData.ph) * 1.8;
+      });
+      if (worldMeta?.skyLanterns) worldMeta.skyLanterns.forEach(sl => {
+        sl.position.y += dt * sl.userData.speed;
+        if (sl.position.y > 26) sl.position.y = 4.5;
+      });
+      if (mode === 'planet' && currentPlanet === 'planet2027' && Math.random() < dt * (sitting ? 1.5 : 0.7)) {
+        spawnFirework((Math.random() - 0.5) * 26, 13 + Math.random() * 9, -22);
       }
 
-      // Smooth follow camera
-      const dist = (mode === 'station' ? 12.2 : 11.2) * camZoom;
-      const goal = new THREE.Vector3(player.x + Math.sin(camYaw) * dist, player.y + (sitting ? 2.5 : 4.6 * camZoom + 1.0), player.z + Math.cos(camYaw) * dist);
-      camera.position.lerp(goal, Math.min(1, dt * 4.5));
-      camera.lookAt(player.x, player.y + (sitting ? 1.55 : 2.1), sitting ? player.z - 2.0 : player.z - 1.2);
+      // Smooth 2D Orbit Camera (Yaw + Pitch!) + Dreamy Riverside Bench Angle!
+      if (sitting && currentPlanet === 'planet2027') {
+        const goal = new THREE.Vector3(Math.sin(t * 0.16) * 1.4 - 4.8, 3.0, 5.2);
+        camera.position.lerp(goal, Math.min(1, dt * 3.0));
+        camera.lookAt(0.4, 2.0, -5.5);
+      } else if (sitting && sitBench) {
+        const rot = sitBench.rotY || 0;
+        const bx = sitBench.bx ?? sitBench.x, bz = sitBench.bz ?? sitBench.z;
+        const goal = new THREE.Vector3(bx + Math.sin(rot + 0.38) * 6.2, player.y + 2.6, bz + Math.cos(rot + 0.38) * 6.2);
+        camera.position.lerp(goal, Math.min(1, dt * 3.5));
+        camera.lookAt(bx, player.y + 1.55, bz);
+      } else {
+        const dist = (mode === 'station' ? 11.4 : 11.0) * camZoom;
+        const horiz = Math.cos(camPitch) * dist;
+        const vert = Math.sin(camPitch) * dist + 1.9;
+        const goal = new THREE.Vector3(player.x + Math.sin(camYaw) * horiz, player.y + vert, player.z + Math.cos(camYaw) * horiz);
+        camera.position.lerp(goal, Math.min(1, dt * 6.5));
+        camera.lookAt(player.x, player.y + 1.8, player.z);
+      }
     }
   }
 
@@ -1037,13 +1232,18 @@
 
   window.WW = {
     startPondIntro, startCastleIntro, enterSpaceStation, boardTrainTo, arriveOnPlanet,
-    openTicketBoard,
-    openLetter: () => { letterOpened = true; letterDialog.showModal(); },
-    sitOnBench: (v = true) => setSitting(v),
-    setPlayerPos: (x, z) => { player.x = x; player.z = z; titli.x = x + 1.2; titli.z = z; },
+    openTicketBoard, openLetter: () => { letterOpened = true; letterDialog.showModal(); },
+    sitOnBench: (v = true) => setSitting(v, worldMeta?.benchPos || worldMeta?.phys?.interactables?.find(i => i.type === 'bench')?.data),
+    setPlayerPos: (x, z, y) => {
+      player.x = x; player.z = z;
+      player.y = y !== undefined ? y : (worldMeta?.phys ? window.WWPhysics.sampleGroundY(worldMeta.phys, x, z, 2.0) : 0);
+      titli.x = x + 1.2; titli.z = z; titli.y = player.y;
+    },
+    setCam: (yaw, pitch, zoom = 1.0) => { camYaw = yaw; camPitch = pitch; camZoom = zoom; },
     setModeT: (v) => { modeT = v; },
+    triggerAction: handleContextAction,
     getMode: () => mode, getPlanet: () => currentPlanet,
-    getState: () => ({ mode, planet: currentPlanet, sitting, nearCtx, x: player.x, z: player.z, taskDone, taskTotal })
+    getState: () => ({ mode, planet: currentPlanet, sitting, x: player.x, y: player.y, z: player.z, taskDone, taskTotal, activeInteract: activeInteract?.label || null })
   };
 
   startPondIntro();
