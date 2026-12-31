@@ -3,8 +3,8 @@
 A high-detail, 100% offline **3D WebGL (Three.js)** Minecraft-style interactive story game packaged as a signed Android APK (`v3.0.0`, `5.3 MB`), with dynamic shadows, 22 crisp 128×128 voxel block textures, atmospheric fog, articulated 3D characters, and a bundled stereo soundtrack (`WAV`) with SFX.
 
 ## Download Android APK
-- Download **`NPC_Titli_3D_v3.apk`** from the [Releases page](https://github.com/jmingom101-glitch/npc-titli-3d-game/releases/latest)
-- Direct download: `https://github.com/jmingom101-glitch/npc-titli-3d-game/releases/download/v3.0.0/NPC_Titli_3D_v3.apk`
+- **Direct download (`5.3 MB`, verified HTTP 200):** [NPC_Titli_3D_v3.apk](https://github.com/jmingom101-glitch/npc-titli-3d-game/raw/main/releases/NPC_Titli_3D_v3.apk)
+- **Release page:** [v3.0.0 Release](https://github.com/jmingom101-glitch/npc-titli-3d-game/releases/tag/v3.0.0)
 - Android 7.0+ (`minSdkVersion 24`, `targetSdkVersion 35`), supports both **portrait** and **widescreen landscape 3D** (`fullSensor`), offline (only `VIBRATE` permission).
 
 ## Chapters Included
