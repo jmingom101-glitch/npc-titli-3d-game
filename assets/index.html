@@ -3,17 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#6ec8ff">
-<title>NPC &amp; Titli — Open World 3D Garden</title>
+<meta name="theme-color" content="#06091a">
+<title>NPC &amp; Titli — Wonder World 2027</title>
 <style>
   :root {
-    --ink: #271f33;
-    --paper: rgba(255, 252, 245, 0.90);
-    --pink: #ff6fa8;
-    --gold: #f5b93b;
-    --teal: #27b3a4;
-    --sky: #6ec8ff;
-    --edge: rgba(255, 255, 255, 0.85);
+    --gold: #ffd966;
+    --pink: #ff85bc;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
@@ -22,296 +17,243 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #6ec8ff; color: var(--ink);
+    background: #000000; color: #fff8ea;
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     touch-action: manipulation;
   }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #fade {
-    position: fixed; inset: 0; background: #fff4fa; opacity: 0; pointer-events: none;
-    transition: opacity 0.35s ease; z-index: 40;
-  }
-  #fade.active { opacity: 0.9; pointer-events: auto; }
 
-  /* Bright cute rounded frosted pills */
-  .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    border: 2px solid var(--edge);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 12px; font-weight: 800;
-    padding: 7px 12px;
-    box-shadow: 0 6px 18px rgba(32, 48, 86, 0.18);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+  /* Subtle darkness curtain for Blank -> Pond -> Castle -> Planet transitions */
+  #curtain {
+    position: fixed; inset: 0; background: #000; opacity: 1; pointer-events: none;
+    transition: opacity 1.1s ease; z-index: 30;
+  }
+  #curtain.clear { opacity: 0; }
+
+  /* Cinematic letterbox bars (only active during intro & train ride!) */
+  .cinema-bar {
+    position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 15;
+    transition: height 0.65s ease; pointer-events: none;
+  }
+  #bar-top { top: 0; } #bar-bot { bottom: 0; }
+  body.cinema .cinema-bar { height: 9vh; }
+
+  /* Minimal sleek floating glass buttons */
+  .glass {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border-radius: 999px;
+    border: 1.5px solid rgba(255, 240, 200, 0.45);
+    background: rgba(14, 18, 42, 0.62);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #fff9ec; font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
     white-space: nowrap;
   }
-  button.pill { cursor: pointer; transition: transform 0.12s ease, background 0.16s ease; }
-  button.pill:active { transform: scale(0.93); }
-  button.pill.active {
-    background: linear-gradient(135deg, #ff85b8, #ffc95c);
-    color: #2b1422; border-color: #fff;
+  button.glass { cursor: pointer; }
+  button.glass:active { transform: scale(0.93); }
+  button.glass.gold {
+    background: linear-gradient(135deg, #ffe285, #ff9ec7);
+    color: #241022; border-color: #fff;
   }
 
-  /* Title Screen */
-  #title-screen {
-    position: fixed; inset: 0; z-index: 25;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: calc(36px + var(--safe-top)) 20px calc(28px + var(--safe-bottom));
-    text-align: center;
-    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 45%, rgba(255,244,250,0.22) 100%);
-    pointer-events: none;
-    transition: opacity 0.45s ease;
+  /* Pigeon Fourth-Wall OPEN Button */
+  #open-letter-btn {
+    position: fixed; left: 50%; bottom: calc(14vh + var(--safe-bottom));
+    transform: translateX(-50%); z-index: 26;
+    padding: 13px 32px; font-size: 16px; letter-spacing: 0.08em;
+    animation: pulseGlow 1.5s ease-in-out infinite;
   }
-  #title-screen.hidden { opacity: 0; pointer-events: none; }
-  .title-top, .title-bottom { pointer-events: auto; }
-  #title-screen.hidden .title-top, #title-screen.hidden .title-bottom { pointer-events: none; }
-  .cute-tag {
-    display: inline-block; padding: 5px 14px; border-radius: 999px;
-    background: rgba(255,255,255,0.9); color: #d84382;
-    font-size: 11px; font-weight: 900; letter-spacing: 0.12em;
-    border: 2px solid #ffb8d6; box-shadow: 0 6px 16px rgba(216,67,130,0.18);
-    margin-bottom: 10px;
+  #open-letter-btn.hidden { display: none; }
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 0 24px rgba(255, 217, 102, 0.65); }
+    50% { box-shadow: 0 0 42px rgba(255, 133, 188, 0.92); }
   }
-  .game-title {
-    margin: 0; font-size: clamp(2.15rem, 9vw, 3.8rem); font-weight: 900; line-height: 1.04;
-    color: #ffffff;
-    text-shadow: 0 4px 0 #d94e88, 0 8px 22px rgba(42, 60, 108, 0.36);
-  }
-  .game-sub {
-    margin: 8px auto 0; max-width: 390px; font-size: 13.5px; font-weight: 800;
-    color: #ffffff; text-shadow: 0 2px 10px rgba(24, 42, 82, 0.65);
-  }
-  .title-bottom { display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 340px; }
-  .btn-play {
-    border: 3px solid #fff; border-radius: 999px; padding: 14px 26px;
-    font-size: 16px; font-weight: 900; letter-spacing: 0.04em;
-    color: #2f1423;
-    background: linear-gradient(135deg, #ffe074 0%, #ff9ec7 100%);
-    box-shadow: 0 10px 28px rgba(217, 78, 136, 0.38);
-    cursor: pointer;
-  }
-  .btn-play:active { transform: scale(0.95); }
-  .title-chips { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
 
-  /* HUD */
+  /* Magical "Let's go to the Wonder World!" Notification */
+  #wonder-prompt {
+    position: fixed; left: 50%; top: calc(16px + var(--safe-top));
+    transform: translateX(-50%) translateY(-24px);
+    z-index: 28; display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px 11px 20px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(28, 22, 68, 0.92), rgba(76, 36, 104, 0.92));
+    border: 2px solid #ffd966;
+    box-shadow: 0 12px 36px rgba(255, 210, 102, 0.35);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    font-size: 13.5px; font-weight: 800; color: #fff6dc;
+  }
+  #wonder-prompt.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+
+  /* Minimal Castle Title Flash */
+  #castle-title {
+    position: fixed; left: 50%; bottom: calc(15vh + var(--safe-bottom));
+    transform: translateX(-50%); z-index: 22; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.9s ease;
+  }
+  #castle-title.show { opacity: 1; }
+  #castle-title h1 {
+    margin: 0; font-family: Georgia, serif; font-size: clamp(1.9rem, 7vw, 3.2rem);
+    color: #ffe89e; letter-spacing: 0.06em;
+    text-shadow: 0 0 28px rgba(255, 214, 102, 0.85), 0 4px 12px rgba(0, 0, 0, 0.65);
+  }
+  #castle-title span {
+    display: block; margin-top: 4px; font-size: 12px; font-weight: 800;
+    letter-spacing: 0.22em; color: #ffd1e5;
+  }
+
+  /* Minimal Gameplay HUD */
   #hud {
-    position: fixed;
-    top: calc(10px + var(--safe-top));
-    left: calc(10px + var(--safe-left));
-    right: calc(10px + var(--safe-right));
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-    z-index: 12; pointer-events: none;
+    position: fixed; top: calc(10px + var(--safe-top));
+    left: calc(10px + var(--safe-left)); right: calc(10px + var(--safe-right));
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    z-index: 20; pointer-events: none;
   }
-  #hud.hidden { opacity: 0; }
-  .hud-left, .hud-right { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
-  #hud.hidden .hud-left, #hud.hidden .hud-right { pointer-events: none; }
-  .hud-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  #minimap {
-    width: 84px; height: 84px; border-radius: 16px;
-    border: 2.5px solid #fff;
-    background: rgba(255, 252, 246, 0.82);
-    box-shadow: 0 6px 18px rgba(28, 42, 78, 0.25);
-  }
-  .place-badge {
-    background: linear-gradient(135deg, #fffdf7, #ffeef6);
-    border: 2px solid #ffc0da;
-  }
+  #hud.hidden { display: none; }
+  .hud-l, .hud-r { display: flex; align-items: center; gap: 5px; pointer-events: auto; }
+  .icon-btn { padding: 8px 10px; font-size: 14px; }
 
-  /* Fast-travel horizontal strip (cleanly docked bottom-center or below top HUD with zero overlap!) */
-  #travel-bar {
-    position: fixed;
-    left: calc(144px + var(--safe-left));
-    right: calc(158px + var(--safe-right));
-    bottom: calc(18px + var(--safe-bottom));
-    display: flex; gap: 5px; z-index: 12;
-    overflow-x: auto; padding: 3px 4px;
-    justify-content: flex-start;
+  /* Planet Selector / Space Station Rail Bar */
+  #station-bar {
+    position: fixed; left: 50%; top: calc(54px + var(--safe-top)); transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 21; max-width: 96vw; overflow-x: auto; padding: 3px;
     scrollbar-width: none;
   }
-  @media (max-width: 620px) {
-    #travel-bar {
-      left: 50%; right: auto; bottom: auto;
-      top: calc(96px + var(--safe-top));
-      transform: translateX(-50%);
-      max-width: 94vw;
-    }
-  }
-  #travel-bar::-webkit-scrollbar { display: none; }
-  #travel-bar.hidden { display: none; }
-  .travel-chip { padding: 6px 10px; font-size: 11px; }
-  .travel-chip.visited::after { content: ' ✓'; color: #19a35b; }
+  #station-bar::-webkit-scrollbar { display: none; }
+  #station-bar.hidden { display: none; }
+  .planet-chip { padding: 7px 11px; font-size: 11.5px; }
 
-  /* Location discovery banner */
-  #banner {
-    position: fixed; left: 50%; top: calc(14px + var(--safe-top));
-    transform: translateX(-50%) translateY(-14px);
-    z-index: 16; padding: 7px 16px; border-radius: 999px;
-    background: linear-gradient(135deg, #fffdf4, #ffe8f3);
-    border: 2.5px solid #fff;
-    box-shadow: 0 10px 26px rgba(32, 42, 78, 0.24);
-    text-align: center; opacity: 0; pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    max-width: 58vw;
+  /* Emote Bar */
+  #emote-bar {
+    position: fixed; right: calc(12px + var(--safe-right)); top: calc(56px + var(--safe-top));
+    display: flex; flex-direction: column; gap: 6px; z-index: 22;
   }
-  #banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  #banner b { display: block; font-size: 13px; color: #c73473; }
-  #banner span { font-size: 11px; font-weight: 700; color: #463a59; }
+  #emote-bar.hidden { display: none; }
+  .emote-btn { width: 42px; height: 42px; justify-content: center; padding: 0; font-size: 18px; }
 
-  /* Touch Controls: Smooth 360° Joystick + Action Cluster */
+  /* Touch Controls */
   #controls {
-    position: fixed;
-    left: calc(16px + var(--safe-left));
-    right: calc(16px + var(--safe-right));
-    bottom: calc(16px + var(--safe-bottom));
-    display: flex; justify-content: space-between; align-items: flex-end;
-    z-index: 14; pointer-events: none;
+    position: fixed; left: calc(16px + var(--safe-left)); right: calc(16px + var(--safe-right));
+    bottom: calc(16px + var(--safe-bottom)); display: flex; justify-content: space-between;
+    align-items: flex-end; z-index: 20; pointer-events: none;
   }
   #controls.hidden { display: none; }
   #joystick {
-    width: 118px; height: 118px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.45), rgba(255,244,250,0.22));
-    border: 3px solid rgba(255,255,255,0.88);
-    box-shadow: 0 8px 24px rgba(36, 48, 86, 0.24), inset 0 0 18px rgba(255,133,184,0.22);
-    position: relative; pointer-events: auto; touch-action: none;
+    width: 112px; height: 112px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    border: 2.5px solid rgba(255, 240, 200, 0.65);
+    backdrop-filter: blur(6px); position: relative; pointer-events: auto; touch-action: none;
   }
   #joy-knob {
-    width: 50px; height: 50px; border-radius: 50%;
-    background: linear-gradient(135deg, #ffe074, #ff85b8);
-    border: 3px solid #fff;
-    box-shadow: 0 6px 16px rgba(217, 78, 136, 0.36);
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-  .action-pad {
-    display: grid; grid-template-columns: auto auto; gap: 8px;
-    align-items: center; pointer-events: auto;
-  }
-  .round-btn {
-    width: 58px; height: 58px; border-radius: 50%;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, #ffe285, #ff85bc);
     border: 2.5px solid #fff;
-    background: rgba(255, 252, 246, 0.90);
-    color: #2b1a33;
-    font-size: 11px; font-weight: 900;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    box-shadow: 0 8px 20px rgba(32, 42, 78, 0.24);
-    cursor: pointer;
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
   }
-  .round-btn span { font-size: 18px; line-height: 1; }
-  .round-btn:active { transform: scale(0.9); }
-  .round-btn.primary {
-    width: 68px; height: 68px;
-    background: linear-gradient(135deg, #ffe074, #ff9ec7);
-    color: #2b1322;
+  .pad { display: flex; gap: 8px; align-items: center; pointer-events: auto; }
+  .act {
+    width: 56px; height: 56px; border-radius: 50%; justify-content: center; padding: 0;
+    font-size: 20px; border: 2px solid rgba(255, 255, 255, 0.85);
   }
-  .round-btn.active-hold {
-    background: linear-gradient(135deg, #ff7eb6, #ff5488);
-    color: #fff;
-  }
+  .act.big { width: 66px; height: 66px; font-size: 24px; background: linear-gradient(135deg, #ffe285, #ff9ec7); color: #241022; }
+  .act.on { background: linear-gradient(135deg, #ff7ab2, #ff477e); color: #fff; }
 
-  /* Dialogs */
+  /* Skip Intro button (tiny corner pill) */
+  #skip-btn {
+    position: fixed; right: calc(12px + var(--safe-right)); top: calc(12px + var(--safe-top));
+    z-index: 32; font-size: 11px; padding: 6px 11px; opacity: 0.78;
+  }
+  #skip-btn.hidden { display: none; }
+
+  /* Verbatim Letter Dialog */
   dialog { padding: 0; border: none; background: transparent; width: 100%; max-width: min(92vw, 430px); overflow: visible; }
   dialog:modal { overscroll-behavior: contain; }
-  dialog::backdrop { background: rgba(24, 30, 58, 0.56); backdrop-filter: blur(5px); overflow: hidden; overscroll-behavior: contain; }
+  dialog::backdrop { background: rgba(6, 8, 22, 0.72); backdrop-filter: blur(6px); overflow: hidden; overscroll-behavior: contain; }
   .letter-card {
-    background: linear-gradient(180deg, #fffdf4 0%, #ffefcf 100%);
-    color: #3a2416; padding: 20px 18px 16px; border-radius: 22px;
-    border: 3px solid #f2c46e;
-    box-shadow: 0 22px 60px rgba(20, 26, 56, 0.35);
-    max-height: 82vh; overflow-y: auto;
+    background: linear-gradient(180deg, #fffdf4 0%, #f7e3bb 100%);
+    color: #362214; padding: 20px 18px 16px; border-radius: 22px;
+    border: 3px solid #f0be62; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+    max-height: 82vh; overflow-y: auto; font-family: Georgia, serif;
   }
-  .letter-card h1 { margin: 0 0 8px; text-align: center; font-size: 19px; color: #c73473; }
-  .letter-card p { margin: 0 0 8px; font-size: 12.6px; line-height: 1.5; font-weight: 600; }
-  .letter-sign { text-align: right; font-weight: 900; color: #d84382; font-size: 14px; }
-  .card-actions { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-  .hint-tip {
-    position: fixed; left: 50%; bottom: calc(146px + var(--safe-bottom)); transform: translateX(-50%);
-    z-index: 13; pointer-events: none;
-    font-size: 11px; font-weight: 800; color: #fff;
-    text-shadow: 0 2px 8px rgba(18, 28, 62, 0.72);
-    opacity: 0.9; white-space: nowrap;
-  }
-  .hint-tip.hidden { display: none; }
+  .letter-card h1 { margin: 0 0 10px; text-align: center; font-size: 20px; color: #7a2640; }
+  .letter-card p { margin: 0 0 9px; font-size: 13.2px; line-height: 1.54; }
+  .letter-sign { text-align: right; font-style: italic; font-weight: 700; color: #9c2444; font-size: 15px; }
+  .letter-actions { display: flex; justify-content: center; margin-top: 14px; }
 </style>
 </head>
-<body>
-<canvas id="gl" aria-label="NPC and Titli colorful 3D open world"></canvas>
-<div id="fade" aria-hidden="true"></div>
+<body class="cinema">
+<canvas id="gl" aria-label="NPC and Titli Wonder World 2027"></canvas>
+<div id="curtain"></div>
+<div id="bar-top" class="cinema-bar"></div>
+<div id="bar-bot" class="cinema-bar"></div>
 
-<!-- Music & SFX -->
-<audio id="bgm-garden" src="audio/music_garden.wav" loop preload="auto"></audio>
-<audio id="bgm-night" src="audio/music_night.wav" loop preload="auto"></audio>
-<audio id="bgm-finale" src="audio/music_finale.wav" loop preload="auto"></audio>
+<!-- Lush Stereo Orchestral Audio -->
+<audio id="bgm-intro" src="audio/bgm_intro_magic.wav" loop preload="auto"></audio>
+<audio id="bgm-space" src="audio/bgm_space_train.wav" loop preload="auto"></audio>
+<audio id="bgm-japan" src="audio/bgm_japan.wav" loop preload="auto"></audio>
+<audio id="bgm-lapland" src="audio/bgm_lapland.wav" loop preload="auto"></audio>
+<audio id="bgm-india" src="audio/bgm_india_hills.wav" loop preload="auto"></audio>
+<audio id="bgm-2027" src="audio/bgm_newyear_2027.wav" loop preload="auto"></audio>
 
-<!-- Title Screen -->
-<section id="title-screen">
-  <div class="title-top">
-    <div class="cute-tag">OPEN WORLD 3D • TRAVEL TOGETHER</div>
-    <h1 class="game-title">NPC &amp; Titli</h1>
-    <p class="game-sub">Explore Japan, Lapland, Kazakhstan, Kashmir, Ladakh &amp; Darjeeling gardens together with a 360° joystick!</p>
-  </div>
-  <div class="title-bottom">
-    <button id="play-btn" class="btn-play" type="button">🌸 Start Exploring Together</button>
-    <div class="title-chips">
-      <button id="title-mood-btn" class="pill" type="button">☀ Bright Day</button>
-      <button id="title-letter-btn" class="pill" type="button">💌 Read Letter</button>
-      <button id="title-sound-btn" class="pill" type="button">♪ Sound On</button>
-    </div>
-  </div>
-</section>
+<button id="skip-btn" class="glass" type="button">Skip ›</button>
+<button id="open-letter-btn" class="glass gold hidden" type="button">✉ OPEN</button>
 
-<!-- Top HUD -->
+<div id="wonder-prompt" role="status">
+  <span>✨ Let's go to the Wonder World!</span>
+  <button id="go-wonder-btn" class="glass gold" type="button" style="padding:6px 14px;font-size:12px;">GO →</button>
+</div>
+
+<div id="castle-title">
+  <h1>Wonder World</h1>
+  <span>NPC &amp; TITLI • 2027</span>
+</div>
+
+<!-- Minimal Sleek Gameplay HUD -->
 <header id="hud" class="hidden">
-  <div class="hud-left">
-    <div class="hud-row">
-      <span id="place-pill" class="pill place-badge">🪷 Lotus Plaza</span>
-      <span id="visited-pill" class="pill">★ <span id="vis-count">0</span>/6</span>
-    </div>
-    <div class="hud-row">
-      <button id="mood-btn" class="pill" type="button">☀ Day</button>
-      <button id="auto-btn" class="pill" type="button">Auto Tour</button>
-      <button id="letter-btn" class="pill" type="button">💌</button>
-      <button id="sound-btn" class="pill" type="button">♪</button>
-    </div>
+  <div class="hud-l">
+    <span id="loc-pill" class="glass">🚀 Station</span>
+    <span id="task-pill" class="glass hidden">★ <span id="task-count">0/5</span></span>
   </div>
-  <div class="hud-right">
-    <canvas id="minimap" width="84" height="84" aria-label="Open world minimap"></canvas>
+  <div class="hud-r">
+    <button id="zoom-btn" class="glass icon-btn" type="button" aria-label="Zoom camera">🔍</button>
+    <button id="emote-toggle" class="glass icon-btn" type="button" aria-label="Emotions">😊</button>
+    <button id="letter-btn" class="glass icon-btn" type="button" aria-label="Letter">💌</button>
+    <button id="sound-btn" class="glass icon-btn" type="button" aria-label="Sound">♪</button>
   </div>
 </header>
 
-<!-- Fast Travel Strip -->
-<nav id="travel-bar" class="hidden" aria-label="Travel destinations">
-  <button class="pill travel-chip" type="button" data-loc="hub">🪷 Hub</button>
-  <button class="pill travel-chip" type="button" data-loc="japan">🌸 Japan</button>
-  <button class="pill travel-chip" type="button" data-loc="darjeeling">🍵 Darjeeling</button>
-  <button class="pill travel-chip" type="button" data-loc="kashmir">🌷 Kashmir</button>
-  <button class="pill travel-chip" type="button" data-loc="kazakhstan">🏔 Kazakhstan</button>
-  <button class="pill travel-chip" type="button" data-loc="lapland">❄ Lapland</button>
-  <button class="pill travel-chip" type="button" data-loc="ladakh">💠 Ladakh</button>
-  <button class="pill travel-chip" type="button" data-loc="mandir">🪔 2027</button>
+<!-- Space Station Planet Board / Train Travel Strip -->
+<nav id="station-bar" class="hidden" aria-label="Interplanetary train destinations">
+  <button class="glass planet-chip gold" type="button" data-p="station">🚉 Station</button>
+  <button class="glass planet-chip" type="button" data-p="japan">🌸 Japan</button>
+  <button class="glass planet-chip" type="button" data-p="lapland">❄ Lapland</button>
+  <button class="glass planet-chip" type="button" data-p="kazakhstan">🏔 Kazakhstan</button>
+  <button class="glass planet-chip" type="button" data-p="kashmir">🌷 Kashmir</button>
+  <button class="glass planet-chip" type="button" data-p="ladakh">💠 Ladakh</button>
+  <button class="glass planet-chip" type="button" data-p="darjeeling">🍵 Darjeeling</button>
+  <button class="glass planet-chip" type="button" data-p="planet2027">🎆 2027</button>
 </nav>
 
-<div id="banner" role="status" aria-live="polite">
-  <b id="banner-title">Welcome to Japan!</b>
-  <span id="banner-sub">Cherry blossoms, red torii gate &amp; koi garden</span>
+<!-- Emotion Controls -->
+<div id="emote-bar" class="hidden">
+  <button class="glass emote-btn" type="button" data-e="happy">😊</button>
+  <button class="glass emote-btn" type="button" data-e="love">😍</button>
+  <button class="glass emote-btn" type="button" data-e="wave">👋</button>
+  <button class="glass emote-btn" type="button" data-e="surprised">😮</button>
 </div>
 
-<div id="hint-tip" class="hint-tip hidden">Joystick to walk together • Drag sky to look around</div>
-
-<!-- Touch Controls -->
+<!-- Touch Joystick & Action Pad -->
 <div id="controls" class="hidden">
-  <div id="joystick" aria-label="360 degree walking joystick"><div id="joy-knob"></div></div>
-  <div class="action-pad">
-    <button id="hold-btn" class="round-btn" type="button" aria-label="Hold hands together"><span>🤝</span>Hold</button>
-    <button id="jump-btn" class="round-btn primary" type="button" aria-label="Jump"><span>↑</span>Jump</button>
+  <div id="joystick"><div id="joy-knob"></div></div>
+  <div class="pad">
+    <button id="hold-btn" class="glass act" type="button" aria-label="Hold hands">🤝</button>
+    <button id="jump-btn" class="glass act big" type="button" aria-label="Jump">↑</button>
   </div>
 </div>
 
 <!-- Exact Verbatim New Year 2027 Letter -->
-<dialog id="letter-dialog" aria-labelledby="letter-h" closedby="any">
+<dialog id="letter-dialog" closedby="any">
   <div class="letter-card">
-    <h1 id="letter-h">💌 A New Year Letter</h1>
+    <h1>THE LETTER</h1>
     <p>Hey, Titli!</p>
     <p>Before we step into another year, I want you to remember something.</p>
     <p>I know life hasn't always been easy. There have been difficult days, unexpected challenges and moments when things didn't go the way you wanted.</p>
@@ -322,627 +264,248 @@
     <p>And whatever this new chapter brings, I hope we continue making wonderful memories along the way.</p>
     <p>Happy New Year, Titli.</p>
     <p class="letter-sign">— NPC ❤️</p>
-    <div class="card-actions">
-      <button id="letter-close" class="btn-play" type="button" style="padding:10px 22px;font-size:14px;" autofocus>Let's Explore Together! →</button>
+    <div class="letter-actions">
+      <button id="letter-close" class="glass gold" type="button" style="padding:10px 24px;" autofocus>Close</button>
     </div>
   </div>
 </dialog>
 
 <script src="js/three.min.js"></script>
 <script src="js/textures.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/worlds.js"></script>
 <script>
 (() => {
   'use strict';
 
-  // Fallback light-dismiss for older Android WebViews
+  // Fallback light dismiss for <dialog closedby="any">
   if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const out = (e, d) => {
-      const r = d.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
+    const out = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
     for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
-      let down = false;
-      d.addEventListener('pointerdown', (e) => { down = out(e, d); });
-      d.addEventListener('pointerup', (e) => { if (down && out(e, d)) d.close(); });
+      let dn = false;
+      d.addEventListener('pointerdown', e => { dn = out(e, d); });
+      d.addEventListener('pointerup', e => { if (dn && out(e, d)) d.close(); });
     }
   }
 
-  // ---------- World Locations (6 Dream Countries + Hub + Mandir 2027) ----------
-  const PLACES = [
-    { id: 'hub', name: 'Lotus Plaza', icon: '🪷', x: 0, z: 0, r: 9, color: '#ff8cc2', sub: 'Blooming lotus pond & the cute Night Owl', country: false },
-    { id: 'japan', name: 'Japan', icon: '🌸', x: -22, z: -16, r: 12, color: '#ff6fa8', sub: 'Sakura garden, red Torii gate & koi pond', country: true },
-    { id: 'darjeeling', name: 'Darjeeling', icon: '🍵', x: 22, z: -14, r: 12, color: '#45c466', sub: 'Lush tea gardens & the Himalayan toy train', country: true },
-    { id: 'kashmir', name: 'Kashmir', icon: '🌷', x: -22, z: 16, r: 12, color: '#ffa94d', sub: 'Rainbow tulip garden, Chinar trees & Shikara boat', country: true },
-    { id: 'kazakhstan', name: 'Kazakhstan', icon: '🏔', x: 0, z: -26, r: 12, color: '#4dabf7', sub: 'Snowy peaks, alpine lake & cozy yurt meadow', country: true },
-    { id: 'lapland', name: 'Lapland', icon: '❄', x: 22, z: 16, r: 12, color: '#84f5d2', sub: 'Glowing log cabin, snowman & northern lights', country: true },
-    { id: 'ladakh', name: 'Ladakh', icon: '💠', x: 0, z: 25, r: 12, color: '#22b8cf', sub: 'Turquoise Pangong lake, stupa & prayer flags', country: true },
-    { id: 'mandir', name: 'Mandir 2027', icon: '🪔', x: 11, z: 2, r: 6.5, color: '#f5b93b', sub: 'Ramakrishna Mandir riverside — Happy New Year 2027!', country: false }
-  ];
-  const TOUR_ORDER = ['japan', 'kazakhstan', 'darjeeling', 'lapland', 'ladakh', 'kashmir', 'mandir', 'hub'];
-
-  // ---------- Audio ----------
-  const bgm = {
-    garden: document.getElementById('bgm-garden'),
-    night: document.getElementById('bgm-night'),
-    finale: document.getElementById('bgm-finale')
+  // ---------- Audio Manager ----------
+  const bgmMap = {
+    intro: document.getElementById('bgm-intro'),
+    space: document.getElementById('bgm-space'),
+    japan: document.getElementById('bgm-japan'),
+    lapland: document.getElementById('bgm-lapland'),
+    india_hills: document.getElementById('bgm-india'),
+    newyear_2027: document.getElementById('bgm-2027')
   };
-  let curBgm = null;
-  function syncMusic() {
-    if (!state.soundOn || state.paused) {
-      Object.values(bgm).forEach(a => a.pause());
-      return;
-    }
-    const key = state.mood === 'night' ? 'night' : (state.currentPlace === 'mandir' ? 'finale' : 'garden');
-    const next = bgm[key];
-    if (curBgm !== next) {
-      Object.values(bgm).forEach(a => { if (a !== next) a.pause(); });
-      curBgm = next;
-    }
-    next.volume = 0.45;
-    next.play().catch(() => {});
+  let curBgm = null, soundOn = true, paused = false;
+  function playBgm(key) {
+    if (!soundOn || paused) { Object.values(bgmMap).forEach(a => a.pause()); return; }
+    const n = bgmMap[key]; if (!n) return;
+    if (curBgm !== n) { Object.values(bgmMap).forEach(a => { if (a !== n) { a.pause(); a.currentTime = 0; } }); curBgm = n; }
+    n.volume = 0.5; n.play().catch(() => {});
   }
-  function sfx(name, vol = 0.65) {
-    if (!state.soundOn || state.paused) return;
-    try { const a = new Audio(`audio/sfx_${name}.wav`); a.volume = vol; a.play().catch(() => {}); } catch (_) {}
+  function sfx(name, v = 0.72) {
+    if (!soundOn || paused) return;
+    try { const a = new Audio(`audio/sfx_${name}.wav`); a.volume = v; a.play().catch(() => {}); } catch (_) {}
   }
-  function haptic(ms) {
-    try {
-      if (window.AndroidHaptics?.vibrate) window.AndroidHaptics.vibrate(ms);
-      else if (navigator.vibrate) navigator.vibrate(ms);
-    } catch (_) {}
-  }
+  function haptic(ms) { try { window.AndroidHaptics?.vibrate?.(ms); } catch (_) {} }
 
-  // ---------- State ----------
-  const state = {
-    playing: false,
-    mood: 'day',           // 'day' | 'sunset' | 'night'
-    soundOn: true,
-    paused: false,
-    autoTour: false,
-    tourIdx: 0,
-    holdHands: false,
-    currentPlace: 'hub',
-    visited: new Set(),
-    time: 0,
-    camYaw: 0,             // radians orbit around player
-    camPitch: 0.42,
-    camDist: 10.5,
-    player: { x: 0, y: 0, z: 4.5, vy: 0, yaw: Math.PI, walk: 0, onGround: true },
-    titli: { x: 1.5, y: 0, z: 4.6, yaw: Math.PI, walk: 0 }
-  };
-
-  // ---------- DOM ----------
+  // ---------- Renderer ----------
   const canvas = document.getElementById('gl');
-  const minimap = document.getElementById('minimap');
-  const mm = minimap.getContext('2d');
-  const fade = document.getElementById('fade');
-  const titleScreen = document.getElementById('title-screen');
-  const hud = document.getElementById('hud');
-  const travelBar = document.getElementById('travel-bar');
-  const controls = document.getElementById('controls');
-  const hintTip = document.getElementById('hint-tip');
-  const placePill = document.getElementById('place-pill');
-  const visCount = document.getElementById('vis-count');
-  const moodBtn = document.getElementById('mood-btn');
-  const titleMoodBtn = document.getElementById('title-mood-btn');
-  const autoBtn = document.getElementById('auto-btn');
-  const soundBtn = document.getElementById('sound-btn');
-  const titleSoundBtn = document.getElementById('title-sound-btn');
-  const holdBtn = document.getElementById('hold-btn');
-  const banner = document.getElementById('banner');
-  const bannerTitle = document.getElementById('banner-title');
-  const bannerSub = document.getElementById('banner-sub');
-  const letterDialog = document.getElementById('letter-dialog');
-  const joystick = document.getElementById('joystick');
-  const joyKnob = document.getElementById('joy-knob');
-
-  let bannerTimer = null;
-  function showBanner(title, sub) {
-    bannerTitle.textContent = title;
-    bannerSub.textContent = sub;
-    banner.classList.add('show');
-    clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => banner.classList.remove('show'), 3200);
-  }
-
-  // ---------- Three.js Bright Cute Open World Renderer ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.24;
+  renderer.toneMappingExposure = 1.18;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 260);
+  const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 300);
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Load 33 crisp 128px Minecraft textures from base64 data URIs
-  const texLoader = new THREE.TextureLoader();
-  const MATS = {};
-  function loadT(name, rx = 1, ry = 1) {
-    const t = texLoader.load(window.MC_TEXTURES[name]);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(rx, ry);
-    return t;
-  }
-  function mat(name, o = {}) {
-    const k = name + JSON.stringify(o);
-    if (MATS[k]) return MATS[k];
-    const m = new THREE.MeshStandardMaterial({
-      map: loadT(name, o.rx || 1, o.ry || 1),
-      roughness: o.r ?? 0.85,
-      metalness: o.m ?? 0.04,
-      emissive: o.em ? new THREE.Color(o.em) : new THREE.Color(0x000000),
-      emissiveIntensity: o.ei || 0,
-      transparent: !!o.a,
-      opacity: o.a ?? 1
-    });
-    MATS[k] = m; return m;
-  }
-  const colorMat = (hex, em = 0, ei = 0, r = 0.72) => new THREE.MeshStandardMaterial({
-    color: hex, roughness: r, emissive: em ? new THREE.Color(em) : new THREE.Color(0x000000), emissiveIntensity: ei
-  });
+  const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x26324c, 0.95);
+  const keyLight = new THREE.DirectionalLight(0xfff1cc, 1.45);
+  keyLight.position.set(22, 36, 22);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 110;
+  keyLight.shadow.camera.left = -36; keyLight.shadow.camera.right = 36;
+  keyLight.shadow.camera.top = 36; keyLight.shadow.camera.bottom = -36;
+  scene.add(hemi, keyLight);
 
-  // Lighting (tuned BRIGHT, WARM & CHEERFUL!)
-  const hemi = new THREE.HemisphereLight(0xeef8ff, 0x8cc87c, 1.15);
-  const sun = new THREE.DirectionalLight(0xfff6dc, 1.55);
-  sun.position.set(28, 46, 22);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.near = 4; sun.shadow.camera.far = 140;
-  sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
-  sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
-  scene.add(hemi, sun);
+  // ---------- DOM ----------
+  const curtain = document.getElementById('curtain');
+  const skipBtn = document.getElementById('skip-btn');
+  const openBtn = document.getElementById('open-letter-btn');
+  const wonderPrompt = document.getElementById('wonder-prompt');
+  const castleTitle = document.getElementById('castle-title');
+  const hud = document.getElementById('hud');
+  const locPill = document.getElementById('loc-pill');
+  const taskPill = document.getElementById('task-pill');
+  const taskCount = document.getElementById('task-count');
+  const stationBar = document.getElementById('station-bar');
+  const emoteBar = document.getElementById('emote-bar');
+  const controls = document.getElementById('controls');
+  const holdBtn = document.getElementById('hold-btn');
+  const letterDialog = document.getElementById('letter-dialog');
+  const joystick = document.getElementById('joystick');
+  const joyKnob = document.getElementById('joy-knob');
 
-  const skySun = new THREE.Mesh(new THREE.BoxGeometry(8, 8, 1), new THREE.MeshBasicMaterial({ color: 0xfff3a8 }));
-  skySun.position.set(-28, 36, -54);
-  scene.add(skySun);
+  // ---------- Mode State Machine ----------
+  // mode: 'pond' | 'castle' | 'station' | 'train' | 'planet'
+  let mode = 'pond', activeWorld = null, worldMeta = null, currentPlanet = 'station';
+  let t = 0, modeT = 0, letterOpened = false, promptShown = false;
+  let camYaw = 0, camZoom = 1.0, zoomIdx = 0;
+  const ZOOMS = [1.0, 0.58, 1.45];
+  let expr = 'happy', waveTimer = 0, holdHands = false, taskDone = 0, taskTotal = 0;
+  let nextPlanetAfterTrain = 'japan';
+  const player = { x: 0, y: 0, z: 4, vy: 0, yaw: Math.PI, walk: 0, ground: true };
+  const titli = { x: 1.4, y: 0, z: 4.1, yaw: Math.PI, walk: 0 };
+  let npcChar = null, titliChar = null;
+  let fwParts = [];
 
-  const starGeo = new THREE.BufferGeometry();
-  const sArr = new Float32Array(260 * 3);
-  for (let i = 0; i < 260; i++) {
-    const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 0.44;
-    sArr[i * 3] = Math.cos(a) * Math.sin(b) * 86;
-    sArr[i * 3 + 1] = Math.cos(b) * 72 + 12;
-    sArr[i * 3 + 2] = Math.sin(a) * Math.sin(b) * 86;
-  }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(sArr, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff8d8, size: 0.75, transparent: true, opacity: 0.1 }));
-  scene.add(stars);
-
-  function applyMood(mood) {
-    state.mood = mood;
-    if (mood === 'day') {
-      scene.background = new THREE.Color(0x74ccff);
-      scene.fog = new THREE.FogExp2(0xb8e6ff, 0.0105);
-      hemi.color.setHex(0xffffff); hemi.groundColor.setHex(0x8ed178); hemi.intensity = 1.2;
-      sun.color.setHex(0xfff6dc); sun.intensity = 1.55; sun.position.set(28, 46, 22);
-      skySun.material.color.setHex(0xfff2a6); skySun.position.set(-28, 36, -54);
-      stars.material.opacity = 0.0;
-      renderer.toneMappingExposure = 1.25;
-      moodBtn.textContent = '☀ Day'; titleMoodBtn.textContent = '☀ Bright Day';
-    } else if (mood === 'sunset') {
-      scene.background = new THREE.Color(0xff9e8a);
-      scene.fog = new THREE.FogExp2(0xffc9b8, 0.011);
-      hemi.color.setHex(0xffd2b8); hemi.groundColor.setHex(0x8a5b6a); hemi.intensity = 1.05;
-      sun.color.setHex(0xffb470); sun.intensity = 1.45; sun.position.set(-34, 18, -22);
-      skySun.material.color.setHex(0xffc970); skySun.position.set(-38, 16, -54);
-      stars.material.opacity = 0.25;
-      renderer.toneMappingExposure = 1.18;
-      moodBtn.textContent = '🌇 Sunset'; titleMoodBtn.textContent = '🌇 Sunset';
-    } else {
-      scene.background = new THREE.Color(0x132046);
-      scene.fog = new THREE.FogExp2(0x1e2c5c, 0.0115);
-      hemi.color.setHex(0x8cb8ff); hemi.groundColor.setHex(0x28385c); hemi.intensity = 0.92;
-      sun.color.setHex(0xffe8b5); sun.intensity = 0.85; sun.position.set(22, 34, -20);
-      skySun.material.color.setHex(0xfff4cc); skySun.position.set(22, 32, -52);
-      stars.material.opacity = 0.95;
-      renderer.toneMappingExposure = 1.12;
-      moodBtn.textContent = '🌌 Night'; titleMoodBtn.textContent = '🌌 Aurora Night';
-    }
-    syncMusic();
+  function wipeScene() {
+    if (activeWorld) { scene.remove(activeWorld); activeWorld = null; }
+    if (npcChar) { scene.remove(npcChar); npcChar = null; }
+    if (titliChar) { scene.remove(titliChar); titliChar = null; }
+    fwParts.forEach(f => scene.remove(f.pts)); fwParts = [];
+    worldMeta = null;
+    if (mode !== 'pond') { openBtn.classList.add('hidden'); wonderPrompt.classList.remove('show'); }
+    if (mode !== 'castle') castleTitle.classList.remove('show');
   }
 
-  // ---------- Helpers ----------
-  const box = (p, m, x, y, z, sx = 1, sy = 1, sz = 1, cast = true) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m);
-    mesh.position.set(x, y, z); mesh.castShadow = cast; mesh.receiveShadow = true; p.add(mesh); return mesh;
-  };
-  function makeSign(text, bg, border, fg, w = 512, h = 128, fs = 58) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.strokeStyle = border; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
-    g.fillStyle = fg; g.font = `900 ${fs}px system-ui, sans-serif`;
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }
-  function addSignSprite(text, x, y, z, bg = '#fffdf6', fg = '#c73473') {
-    const t = makeSign(text, bg, '#ffd1e5', fg, 512, 112, 48);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
-    sp.position.set(x, y, z); sp.scale.set(5.4, 1.18, 1);
-    scene.add(sp); return sp;
-  }
-  function addTree(p, x, z, leafMatName, trunkH = 3, pine = false) {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const log = mat('oak_log');
-    for (let i = 0; i < trunkH; i++) box(g, log, 0, i + 0.5, 0);
-    const lm = mat(leafMatName);
-    if (pine) {
-      [[trunkH, 2.2], [trunkH + 1.1, 1.6], [trunkH + 2.1, 1.0]].forEach(([y, r]) => {
-        box(g, lm, 0, y + 0.4, 0, r * 2, 1.1, r * 2);
-      });
-    } else {
-      box(g, lm, 0, trunkH + 0.6, 0, 3.6, 1.5, 3.6);
-      box(g, lm, 0, trunkH + 1.65, 0, 2.2, 1.2, 2.2);
-    }
-    p.add(g); return g;
-  }
-  function addFlowerBed(p, x, z, colors, count = 10, spread = 4.2) {
-    const stemMat = colorMat(0x2e9c45);
-    for (let i = 0; i < count; i++) {
-      const fx = x + (Math.random() - 0.5) * spread;
-      const fz = z + (Math.random() - 0.5) * spread;
-      const col = colors[i % colors.length];
-      const stem = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.12), stemMat);
-      stem.position.set(fx, 0.17, fz); p.add(stem);
-      const bud = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.30, 0.34), colorMat(col, col, 0.12, 0.55));
-      bud.position.set(fx, 0.40, fz); p.add(bud);
-    }
-  }
-  function addLantern(p, x, z, h = 2.6, col = 0xffcb5c) {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    box(g, mat('dark_wood'), 0, h / 2, 0, 0.2, h, 0.2);
-    box(g, colorMat(col, col, 1.2, 0.3), 0, h + 0.25, 0, 0.55, 0.62, 0.55, false);
-    p.add(g);
-  }
-  function addLotus(p, x, z, s = 1) {
-    const g = new THREE.Group(); g.position.set(x, 0.06, z); g.scale.setScalar(s);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 1.4), colorMat(0x2fa65e)); g.add(pad);
-    const pet = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 0.76), colorMat(0xff94c2, 0xff5e9c, 0.25));
-    pet.position.y = 0.22; g.add(pet);
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.28), colorMat(0xffe066, 0xffe066, 0.5));
-    core.position.y = 0.42; g.add(core);
-    p.add(g); return g;
-  }
-  function addMountain(p, x, z, w, h, bodyMat, capMat) {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    box(g, bodyMat, 0, h * 0.42, 0, w, h * 0.84, w, false);
-    box(g, bodyMat, 0, h * 0.78, 0, w * 0.72, h * 0.36, w * 0.72, false);
-    box(g, capMat, 0, h * 0.96, 0, w * 0.52, h * 0.24, w * 0.52, false);
-    p.add(g);
-  }
-  function addSnowman(p, x, z) {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const sn = mat('snow');
-    box(g, sn, 0, 0.55, 0, 1.1, 1.1, 1.1);
-    box(g, sn, 0, 1.45, 0, 0.85, 0.85, 0.85);
-    box(g, sn, 0, 2.2, 0, 0.65, 0.65, 0.65);
-    box(g, colorMat(0xff7b29), 0, 2.2, 0.42, 0.14, 0.14, 0.36); // carrot nose
-    box(g, colorMat(0xe83f5b), 0, 1.88, 0, 0.92, 0.2, 0.92);  // cute red scarf
-    p.add(g);
-  }
-
-  // ---------- Build the Entire Connected 3D Open World! ----------
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(110, 110).rotateX(-Math.PI / 2),
-    mat('meadow_top', { rx: 36, ry: 36, r: 0.92 })
-  );
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  // Cute drifting fluffy white blocky clouds overhead
-  const clouds = new THREE.Group();
-  const cMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.86 });
-  for (let i = 0; i < 14; i++) {
-    const cl = new THREE.Group();
-    const m1 = new THREE.Mesh(new THREE.BoxGeometry(7 + (i % 3) * 3, 1.1, 4), cMat);
-    const m2 = new THREE.Mesh(new THREE.BoxGeometry(4, 0.9, 3), cMat); m2.position.y = 0.8;
-    cl.add(m1, m2);
-    cl.position.set((Math.random() - 0.5) * 90, 22 + (i % 3) * 3, (Math.random() - 0.5) * 90);
-    clouds.add(cl);
-  }
-  scene.add(clouds);
-
-  // Warm flower-lined cobblestone paths radiating from Hub to ALL 6 Countries + Mandir!
-  const pathMat = mat('garden_path', { rx: 1, ry: 1, r: 0.85 });
-  function addPathBetween(x1, z1, x2, z2, width = 2.6) {
-    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
-    const steps = Math.ceil(len / 2.2);
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const px = x1 + dx * t, pz = z1 + dz * t;
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(width, 0.14, width), pathMat);
-      slab.position.set(px, 0.04, pz); slab.receiveShadow = true;
-      scene.add(slab);
-    }
-  }
-  for (const pl of PLACES) {
-    if (pl.id !== 'hub') addPathBetween(0, 0, pl.x, pl.z, 2.7);
-  }
-
-  // Soft pastel flower clusters scattered along paths
-  const RAINBOW = [0xff6fa8, 0xffd43b, 0xff922b, 0xb197fc, 0x63e6be, 0xff6b6b, 0xffffff];
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    addFlowerBed(scene, Math.cos(a) * 11, Math.sin(a) * 11, RAINBOW, 6, 4.5);
-  }
-
-  // 1. CENTRAL LOTUS GARDEN HUB (0, 0) + Cute Night Owl!
-  const hubG = new THREE.Group(); scene.add(hubG);
-  const hubPond = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 7.6).rotateX(-Math.PI / 2), mat('water_bright', { rx: 3, ry: 3, r: 0.2 }));
-  hubPond.position.set(0, 0.07, 0); hubG.add(hubPond);
-  const lotuses = [addLotus(hubG, -1.8, -1.5), addLotus(hubG, 1.9, -1.2), addLotus(hubG, -1.6, 1.8), addLotus(hubG, 1.7, 1.9)];
-  addLantern(hubG, -4.4, -4.4); addLantern(hubG, 4.4, -4.4); addLantern(hubG, -4.4, 4.4); addLantern(hubG, 4.4, 4.4);
-  addFlowerBed(hubG, -5.8, 0, RAINBOW, 10, 3.2);
-  addFlowerBed(hubG, 5.8, 0, RAINBOW, 10, 3.2);
-  addSignSprite('LOTUS GARDEN', 0, 5.6, -4.8, '#fffdf6', '#d84382');
-
-  // Cute Owl circling above Hub Lotus Pond carrying envelope!
-  const owl = new THREE.Group();
-  box(owl, colorMat(0x6e5996), 0, 0, 0, 1.1, 1.2, 0.9);
-  box(owl, colorMat(0xfff1d6), 0, -0.15, 0.44, 0.72, 0.72, 0.16);
-  const owlEyes = [];
-  for (const ex of [-0.28, 0.28]) {
-    const e = box(owl, colorMat(0xffe066, 0xffe066, 0.8), ex, 0.28, 0.48, 0.26, 0.26, 0.1, false);
-    owlEyes.push(e);
-  }
-  const owL = box(owl, colorMat(0x57447a), -0.85, 0.12, 0, 0.75, 0.18, 0.65);
-  const owR = box(owl, colorMat(0x57447a), 0.85, 0.12, 0, 0.75, 0.18, 0.65);
-  box(owl, colorMat(0xfff7dc, 0xffd27a, 0.5), 0, -0.35, 0.72, 0.92, 0.56, 0.1, false);
-  box(owl, colorMat(0xe03152), 0, -0.35, 0.79, 0.24, 0.22, 0.08, false);
-  owl.position.set(0, 3.8, 0);
-  scene.add(owl);
-
-  // 2. JAPAN (-22, -16): Red Torii Gate, Sakura Garden, Koi Pond, Arched Bridge, Mt Fuji!
-  const jp = new THREE.Group(); jp.position.set(-22, 0, -16); scene.add(jp);
-  const jpFloor = new THREE.Mesh(new THREE.BoxGeometry(19, 0.08, 19), mat('flower_pink', { rx: 6, ry: 6 }));
-  jpFloor.position.y = 0.02; jpFloor.receiveShadow = true; jp.add(jpFloor);
-  // Bright red Torii gate!
-  const torii = mat('torii_red');
-  box(jp, torii, -2.6, 2.8, 4.2, 0.7, 5.6, 0.7);
-  box(jp, torii, 2.6, 2.8, 4.2, 0.7, 5.6, 0.7);
-  box(jp, torii, 0, 5.6, 4.2, 8.2, 0.68, 0.95);
-  box(jp, torii, 0, 4.4, 4.2, 6.4, 0.45, 0.6);
-  // Koi pond + animated koi fish
-  const jpPond = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 6.5).rotateX(-Math.PI / 2), mat('water_bright', { rx: 3, ry: 2, r: 0.2 }));
-  jpPond.position.set(0, 0.09, -1.5); jp.add(jpPond);
-  const kois = [];
-  for (let i = 0; i < 4; i++) {
-    const kf = box(jp, colorMat(i % 2 ? 0xff7b29 : 0xffffff, 0xffaa66, 0.25), 0, 0.22, -1.5, 0.65, 0.22, 0.3, false);
-    kois.push(kf);
-  }
-  // Cute wooden garden bridge over koi pond
-  box(jp, torii, 0, 0.55, -1.5, 2.4, 0.22, 7.2);
-  // Sakura blossom trees!
-  addTree(jp, -6.5, -5.5, 'sakura_bright', 3);
-  addTree(jp, 6.5, -5.5, 'sakura_bright', 4);
-  addTree(jp, -6.8, 3.2, 'sakura_bright', 3);
-  addTree(jp, 6.8, 3.2, 'sakura_bright', 3);
-  addLantern(jp, -4.4, 1.5, 2.3, 0xffb3c6); addLantern(jp, 4.4, 1.5, 2.3, 0xffb3c6);
-  addFlowerBed(jp, -4.5, -4, [0xff85b8, 0xffffff, 0xffc9e0], 10, 4);
-  addFlowerBed(jp, 4.5, -4, [0xff85b8, 0xffffff, 0xffc9e0], 10, 4);
-  addMountain(jp, 0, -19, 18, 17, mat('stone'), mat('snow')); // Mt. Fuji!
-  addSignSprite('🌸 JAPAN • SAKURA', 0, 7.6, 4.2, '#fff5fa', '#d6336c');
-
-  // 3. DARJEELING (22, -14): Emerald Tea Gardens + Moving Toy Train + Kanchenjunga!
-  const dj = new THREE.Group(); dj.position.set(22, 0, -14); scene.add(dj);
-  // Terraced tea garden rows!
-  const teaM = mat('tea_bush', { rx: 3, ry: 1 });
-  for (let row = -3; row <= 3; row++) {
-    if (Math.abs(row) <= 1) continue;
-    box(dj, teaM, -4.2, 0.45, row * 2.1, 7.2, 0.9, 1.15);
-    box(dj, teaM, 4.2, 0.45, row * 2.1, 7.2, 0.9, 1.15);
-  }
-  addFlowerBed(dj, 0, -4.5, [0xffd43b, 0xff922b, 0xff5e7e], 12, 8);
-  addTree(dj, -7.8, -6.5, 'oak_leaf', 4); addTree(dj, 7.8, -6.5, 'oak_leaf', 4);
-  addMountain(dj, 2, -20, 22, 16, mat('stone'), mat('snow')); // Kanchenjunga!
-  // Cute colorful Toy Train looping around center oval!
-  const track = new THREE.Mesh(new THREE.RingGeometry(4.4, 5.2, 24).rotateX(-Math.PI / 2), mat('stone'));
-  track.position.y = 0.08; dj.add(track);
-  const toyTrain = new THREE.Group();
-  const te = box(toyTrain, colorMat(0x2d7ed6), 0, 0.65, 0, 1.2, 1.0, 2.2);
-  box(toyTrain, colorMat(0xe84855), 0, 1.25, -0.4, 1.0, 0.55, 0.9);
-  box(toyTrain, colorMat(0xffe066), 0, 0.65, -2.2, 1.1, 0.85, 1.7);
-  dj.add(toyTrain);
-  addSignSprite('🍵 DARJEELING TEA', 0, 6.4, -3.5, '#f2fff5', '#1d8348');
-
-  // 4. KASHMIR (-22, 16): Rainbow Tulip Gardens, Golden Chinar Trees & Shikara Boats!
-  const km = new THREE.Group(); km.position.set(-22, 0, 16); scene.add(km);
-  const kmLake = new THREE.Mesh(new THREE.PlaneGeometry(11, 7.5).rotateX(-Math.PI / 2), mat('water_day', { rx: 4, ry: 3, r: 0.18 }));
-  kmLake.position.set(0, 0.09, 3.8); km.add(kmLake);
-  const shikaras = [];
-  for (const [bx, col] of [[-2.6, 0xff5e7e], [2.8, 0xffb703]]) {
-    const sh = new THREE.Group(); sh.position.set(bx, 0.2, 3.8);
-    box(sh, mat('dark_wood'), 0, 0.15, 0, 2.6, 0.3, 1.0);
-    box(sh, colorMat(col), 0, 0.72, 0, 1.4, 0.65, 0.92);
-    km.add(sh); shikaras.push(sh);
-  }
-  // Rainbow Tulip Garden rows!
-  const tCols = [0xff4d6d, 0xffd43b, 0xff922b, 0xff85c0, 0xb197fc, 0xfff3bf];
-  tCols.forEach((c, idx) => addFlowerBed(km, -6.5 + idx * 2.5, -3.5, [c], 12, 2.2));
-  addTree(km, -8, -6.5, 'chinar_gold', 4);
-  addTree(km, 8, -6.5, 'chinar_gold', 4);
-  addTree(km, -8, 6.2, 'oak_leaf', 3);
-  addMountain(km, -4, 21, 18, 14, mat('stone'), mat('snow'));
-  addSignSprite('🌷 KASHMIR GARDENS', 0, 6.4, -3.5, '#fff6eb', '#d9480f');
-
-  // 5. KAZAKHSTAN (0, -26): Wildflower Steppe, Traditional Yurt, Alpine Lake & Snow Peaks!
-  const kz = new THREE.Group(); kz.position.set(0, 0, -26); scene.add(kz);
-  const kzLake = new THREE.Mesh(new THREE.PlaneGeometry(10, 6.5).rotateX(-Math.PI / 2), mat('water_bright', { rx: 4, ry: 2, r: 0.16 }));
-  kzLake.position.set(-4.5, 0.09, -2.5); kz.add(kzLake);
-  // Cozy cream Yurt tent!
-  const yurt = new THREE.Group(); yurt.position.set(4.5, 0, -1.5);
-  box(yurt, mat('yurt_cream'), 0, 1.2, 0, 4.4, 2.4, 4.4);
-  box(yurt, mat('yurt_cream'), 0, 2.8, 0, 3.2, 1.0, 3.2);
-  box(yurt, colorMat(0xe84855), 0, 3.4, 0, 1.6, 0.4, 1.6);
-  box(yurt, colorMat(0xc93b3b), 0, 1.0, 2.25, 1.1, 1.8, 0.16);
-  kz.add(yurt);
-  addFlowerBed(kz, 0, 3.5, [0xffd43b, 0x74c0fc, 0xff8787, 0xffffff], 18, 11);
-  addMountain(kz, -8, -16, 14, 18, mat('stone'), mat('snow'));
-  addMountain(kz, 6, -18, 16, 20, mat('stone'), mat('snow'));
-  addSignSprite('🏔 KAZAKHSTAN', 0, 6.6, -2.0, '#f0f8ff', '#1c7ed6');
-
-  // 6. LAPLAND (22, 16): Sparkling Snow, Glowing Log Cabin, Snowman & Aurora Curtains!
-  const lp = new THREE.Group(); lp.position.set(22, 0, 16); scene.add(lp);
-  const lpSnowGround = new THREE.Mesh(new THREE.BoxGeometry(19, 0.1, 19), mat('snow', { rx: 8, ry: 8 }));
-  lpSnowGround.position.y = 0.03; lpSnowGround.receiveShadow = true; lp.add(lpSnowGround);
-  // Cozy log cabin with glowing warm windows
-  const cab = new THREE.Group(); cab.position.set(0, 0, -3.5);
-  box(cab, mat('cabin_wood'), 0, 1.8, 0, 5.4, 3.6, 4.2);
-  box(cab, mat('snow'), 0, 4.1, 0, 6.0, 1.1, 4.8);
-  box(cab, colorMat(0xffe066, 0xffb703, 1.3), -1.5, 1.9, 2.16, 1.1, 1.0, 0.1);
-  box(cab, colorMat(0xffe066, 0xffb703, 1.3), 1.5, 1.9, 2.16, 1.1, 1.0, 0.1);
-  box(cab, colorMat(0x9b2226), 0, 1.1, 2.16, 1.0, 2.0, 0.15);
-  lp.add(cab);
-  addSnowman(lp, -5.2, 2.2);
-  addTree(lp, -7.2, -4.5, 'spruce_leaf', 4, true);
-  addTree(lp, 7.2, -4.5, 'spruce_leaf', 4, true);
-  addTree(lp, 7.2, 4.2, 'spruce_leaf', 3, true);
-  // Glowing colorful green & magenta Aurora ribbons floating high over Lapland!
-  const auroras = [];
-  for (let i = 0; i < 2; i++) {
-    const ag = new THREE.PlaneGeometry(24, 5.5, 18, 1);
-    const am = new THREE.MeshBasicMaterial({ color: i ? 0xe56bff : 0x52ffc4, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
-    const m = new THREE.Mesh(ag, am); m.position.set(0, 11.5 + i * 2.2, -5.5 - i * 2); lp.add(m); auroras.push(m);
-  }
-  addSignSprite('❄ LAPLAND AURORA', 0, 7.0, -3.5, '#f0fffa', '#0ca678');
-
-  // 7. LADAKH (0, 25): Sunlit Sandstone Himalayas, Turquoise Pangong Lake, Stupa & Prayer Flags!
-  const ld = new THREE.Group(); ld.position.set(0, 0, 25); scene.add(ld);
-  const ldFloor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.08, 18), mat('sandstone_warm', { rx: 6, ry: 6 }));
-  ldFloor.position.y = 0.02; ldFloor.receiveShadow = true; ld.add(ldFloor);
-  const ldLake = new THREE.Mesh(new THREE.PlaneGeometry(16, 6.8).rotateX(-Math.PI / 2), mat('water_bright', { rx: 5, ry: 2, r: 0.14 }));
-  ldLake.position.set(0, 0.09, 4.8); ld.add(ldLake);
-  // Peaceful white & gold Ladakh Stupa
-  const stupa = new THREE.Group(); stupa.position.set(-5.5, 0, -2.5);
-  box(stupa, mat('snow'), 0, 0.8, 0, 3.2, 1.6, 3.2);
-  box(stupa, mat('snow'), 0, 2.2, 0, 2.1, 1.4, 2.1);
-  box(stupa, colorMat(0xf5b93b, 0xf5b93b, 0.35), 0, 3.5, 0, 0.7, 1.4, 0.7);
-  ld.add(stupa);
-  // Fluttering rainbow prayer flags!
-  const pFlags = [];
-  const fCols = [0x339af0, 0xffffff, 0xff6b6b, 0x51cf66, 0xffd43b];
-  for (let i = 0; i < 12; i++) {
-    const fl = box(ld, colorMat(fCols[i % 5]), -5.5 + i * 1.0, 4.8, 0.5, 0.6, 0.72, 0.08, false);
-    pFlags.push(fl);
-  }
-  addMountain(ld, -9, 25, 16, 16, mat('sandstone_warm'), mat('snow'));
-  addMountain(ld, 9, 25, 16, 15, mat('sandstone_warm'), mat('snow'));
-  addSignSprite('💠 LADAKH • PANGONG', 0, 6.8, -1.5, '#e8fcff', '#0b7285');
-
-  // 8. RAMAKRISHNA MANDIR 2027 CORNER (11, 2): Modest temple, barricade, bench, shade tree & golden 2027!
-  const md = new THREE.Group(); md.position.set(11, 0, 2); scene.add(md);
-  box(md, mat('terracotta'), 0, 1.5, -3.5, 3.8, 3.0, 2.8);
-  box(md, mat('terracotta'), 0, 3.6, -3.5, 2.4, 1.4, 1.8);
-  box(md, colorMat(0xffd43b, 0xffb703, 0.9), 0, 4.7, -3.5, 0.45, 0.85, 0.45, false);
-  box(md, mat('oak_planks'), 0, 0.48, 0.2, 2.8, 0.2, 0.8);
-  box(md, mat('dark_wood'), -1.1, 0.24, 0.2, 0.2, 0.48, 0.6);
-  box(md, mat('dark_wood'), 1.1, 0.24, 0.2, 0.2, 0.48, 0.6);
-  addTree(md, 3.2, 1.4, 'oak_leaf', 3);
-  const s27 = makeSign('2027 ❤', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', '#ffe066', 420, 120, 78);
-  const sp27 = new THREE.Sprite(new THREE.SpriteMaterial({ map: s27, transparent: true }));
-  sp27.position.set(0, 6.2, -3.5); sp27.scale.set(4.2, 1.2, 1); md.add(sp27);
-
-  // Floating Ambient Particles: Sakura Petals (Japan), Snow (Lapland), Butterflies (Everywhere!)
-  function makeAmbient(count, cx, cz, spread, minY, maxY, col, sz) {
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = cx + (Math.random() - 0.5) * spread;
-      pos[i * 3 + 1] = minY + Math.random() * (maxY - minY);
-      pos[i * 3 + 2] = cz + (Math.random() - 0.5) * spread;
+  function spawnFirework(x, y, z) {
+    const pal = [0xffd95e, 0xff70a6, 0x5ce1e6, 0xc77dff, 0xff9f68];
+    const col = pal[Math.floor(Math.random() * pal.length)];
+    const cnt = 42, pos = new Float32Array(cnt * 3), vel = [];
+    for (let i = 0; i < cnt; i++) {
+      pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+      const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), sp = 5 + Math.random() * 7;
+      vel.push([Math.sin(b) * Math.cos(a) * sp, Math.cos(b) * sp, Math.sin(b) * Math.sin(a) * sp]);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size: sz, transparent: true, opacity: 0.92 }));
-    pts.userData = { minY, maxY }; scene.add(pts); return pts;
-  }
-  const jpPetals = makeAmbient(120, -22, -16, 18, 0.3, 8.5, 0xffb3d4, 0.28);
-  const lpSnow = makeAmbient(130, 22, 16, 18, 0.3, 10, 0xffffff, 0.28);
-  const hubDust = makeAmbient(80, 0, 0, 28, 0.6, 7.5, 0xffe066, 0.26);
-
-  // Cute fluttering 3D butterflies drifting around gardens
-  const butterflies = [];
-  for (let i = 0; i < 12; i++) {
-    const bf = new THREE.Group();
-    const col = RAINBOW[i % 4];
-    const wl = box(bf, colorMat(col, col, 0.3), -0.18, 0, 0, 0.32, 0.05, 0.24, false);
-    const wr = box(bf, colorMat(col, col, 0.3), 0.18, 0, 0, 0.32, 0.05, 0.24, false);
-    bf.userData = { cx: (Math.random() - 0.5) * 44, cz: (Math.random() - 0.5) * 44, ph: i * 1.4, wl, wr };
-    scene.add(bf); butterflies.push(bf);
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size: 0.72, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(pts); fwParts.push({ pts, vel, life: 1.6 });
+    sfx('firework', 0.42);
   }
 
-  // ---------- 3D Cute Characters: NPC (reddish shirt) & Titli (white T-shirt + school bag) ----------
-  function makeChar(who) {
-    const isTitli = who === 'titli';
-    const r = new THREE.Group();
-    const skin = colorMat(0xf4caa6);
-    const hair = colorMat(isTitli ? 0x26182c : 0x231d19);
-    const shirt = colorMat(isTitli ? 0xf8f9fc : 0xc94e4c);
-    const legC = colorMat(isTitli ? 0x3b4463 : 0x2d456b);
-    const legL = new THREE.Group(); legL.position.set(-0.2, 0.85, 0);
-    const legR = new THREE.Group(); legR.position.set(0.2, 0.85, 0);
-    for (const lg of [legL, legR]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.72, 0.35), legC); m.position.y = -0.36; m.castShadow = true; lg.add(m);
-      const s = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.15, 0.42), colorMat(0x28201e)); s.position.set(0, -0.78, 0.04); lg.add(s);
-    }
-    r.add(legL, legR);
-    box(r, shirt, 0, 1.32, 0, 0.8, 0.94, 0.44);
-    if (isTitli) {
-      box(r, colorMat(0x4f618a), 0, 1.35, -0.36, 0.66, 0.78, 0.32);
-      box(r, colorMat(0xff9ec7), 0, 1.2, -0.54, 0.48, 0.3, 0.1);
-    }
-    const armL = new THREE.Group(); armL.position.set(-0.54, 1.72, 0);
-    const armR = new THREE.Group(); armR.position.set(0.54, 1.72, 0);
-    for (const a of [armL, armR]) {
-      box(a, shirt, 0, -0.18, 0, 0.28, 0.34, 0.3);
-      box(a, skin, 0, -0.56, 0, 0.26, 0.5, 0.28);
-    }
-    r.add(armL, armR);
-    const fc = document.createElement('canvas'); fc.width = 64; fc.height = 64;
-    const fg = fc.getContext('2d');
-    fg.fillStyle = '#f4caa6'; fg.fillRect(0, 0, 64, 64);
-    fg.fillStyle = isTitli ? '#26182c' : '#231d19'; fg.fillRect(0, 0, 64, 18);
-    fg.fillStyle = '#1e1624'; fg.fillRect(14, 28, 10, 11); fg.fillRect(40, 28, 10, 11);
-    fg.fillStyle = '#fff'; fg.fillRect(16, 30, 4, 4); fg.fillRect(42, 30, 4, 4);
-    fg.fillStyle = 'rgba(255,112,152,0.55)'; fg.fillRect(9, 41, 9, 5); fg.fillRect(46, 41, 9, 5);
-    fg.fillStyle = '#924c42'; fg.fillRect(24, 48, 16, 5);
-    const ft = new THREE.CanvasTexture(fc); ft.magFilter = THREE.NearestFilter; ft.colorSpace = THREE.SRGBColorSpace;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.84, 0.84), [skin, skin, hair, skin, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.72 }), hair]);
-    head.position.y = 2.22; head.castShadow = true; r.add(head);
-    if (isTitli) {
-      box(r, hair, 0, 1.92, -0.36, 0.88, 0.92, 0.22);
-      box(r, colorMat(0xff85b8, 0xff5e9c, 0.4), 0.28, 2.55, 0.44, 0.28, 0.2, 0.12, false);
-    }
-    r.userData = { legL, legR, armL, armR };
-    return r;
-  }
-  const npcMesh = makeChar('npc'); scene.add(npcMesh);
-  const titliMesh = makeChar('titli'); scene.add(titliMesh);
-  const heartFloat = makeSign('♥', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', '#ff6fa8', 120, 120, 92);
-  const holdHeart = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartFloat, transparent: true }));
-  holdHeart.scale.set(0.95, 0.95, 1); holdHeart.visible = false; scene.add(holdHeart);
-
-  function animChar(c, w, holdSide = 0) {
-    const s = Math.sin(w * 9) * (w > 0 ? 0.55 : 0);
-    c.userData.legL.rotation.x = s; c.userData.legR.rotation.x = -s;
-    c.userData.armL.rotation.x = -s; c.userData.armR.rotation.x = s;
-    c.userData.armL.rotation.z = holdSide === -1 ? -0.58 : 0;
-    c.userData.armR.rotation.z = holdSide === 1 ? 0.58 : 0;
+  // ---------- Stage Starters ----------
+  function startPondIntro() {
+    wipeScene(); mode = 'pond'; modeT = 0; letterOpened = false; promptShown = false;
+    document.body.classList.add('cinema');
+    hud.classList.add('hidden'); stationBar.classList.add('hidden'); controls.classList.add('hidden'); emoteBar.classList.add('hidden');
+    castleTitle.classList.remove('show'); wonderPrompt.classList.remove('show'); openBtn.classList.add('hidden'); skipBtn.classList.remove('hidden');
+    hemi.intensity = 0.72; keyLight.color.setHex(0xffdf99); keyLight.intensity = 0.95;
+    worldMeta = window.WWWorlds.buildIntroPond(scene); activeWorld = worldMeta.group;
+    camera.position.set(0, 4.2, 16); camera.lookAt(0, 3.2, -10);
+    // Start blank black then fade in pond smoothly!
+    curtain.classList.remove('clear');
+    setTimeout(() => { curtain.classList.add('clear'); playBgm('intro'); }, 650);
   }
 
-  // ---------- Controls: 360° Joystick, Drag Orbit, Jump, Hold Hands, Fast Travel ----------
-  const joy = { active: false, dx: 0, dy: 0, id: null };
+  function startCastleIntro() {
+    curtain.classList.remove('clear');
+    wonderPrompt.classList.remove('show'); openBtn.classList.add('hidden');
+    setTimeout(() => {
+      mode = 'castle'; wipeScene(); modeT = 0;
+      document.body.classList.add('cinema');
+      hud.classList.add('hidden'); stationBar.classList.add('hidden'); controls.classList.add('hidden'); emoteBar.classList.add('hidden');
+      skipBtn.classList.remove('hidden'); openBtn.classList.add('hidden');
+      hemi.color.setHex(0xd2dfff); hemi.intensity = 0.95; keyLight.color.setHex(0xffe09c); keyLight.intensity = 1.4;
+      worldMeta = window.WWWorlds.buildCastleIntro(scene); activeWorld = worldMeta.group;
+      npcChar = window.WWChars.createCharacter('npc'); npcChar.position.set(-0.9, 0.9, 5.5); scene.add(npcChar);
+      titliChar = window.WWChars.createCharacter('titli'); titliChar.position.set(0.9, 0.9, 5.5); scene.add(titliChar);
+      camera.position.set(0, 12, 34); camera.lookAt(0, 8, -12);
+      sfx('castle_magic', 0.85);
+      curtain.classList.add('clear');
+      setTimeout(() => { if (mode === 'castle') castleTitle.classList.add('show'); }, 1100);
+      setTimeout(() => { if (mode === 'castle') spawnFirework(-9, 18, -14); }, 1300);
+      setTimeout(() => { if (mode === 'castle') spawnFirework(9, 19, -14); }, 1900);
+      setTimeout(() => { if (mode === 'castle') enterSpaceStation(); }, 5400);
+    }, 550);
+  }
+
+  function enterSpaceStation() {
+    curtain.classList.remove('clear');
+    castleTitle.classList.remove('show'); skipBtn.classList.add('hidden'); openBtn.classList.add('hidden'); wonderPrompt.classList.remove('show');
+    setTimeout(() => {
+      mode = 'station'; wipeScene(); currentPlanet = 'station'; modeT = 0;
+      document.body.classList.remove('cinema');
+      hud.classList.remove('hidden'); stationBar.classList.remove('hidden'); controls.classList.remove('hidden');
+      taskPill.classList.add('hidden'); locPill.textContent = '🚉 Starlight Station';
+      hemi.color.setHex(0xbad4ff); hemi.intensity = 0.95; keyLight.color.setHex(0xfff0cc); keyLight.intensity = 1.3;
+      worldMeta = window.WWWorlds.buildSpaceHub(scene); activeWorld = worldMeta.group;
+      player.x = -0.75; player.y = 0.24; player.z = 3.2; player.yaw = Math.PI; camYaw = 0;
+      titli.x = 0.75; titli.y = 0.24; titli.z = 3.2;
+      npcChar = window.WWChars.createCharacter('npc'); scene.add(npcChar);
+      titliChar = window.WWChars.createCharacter('titli'); scene.add(titliChar);
+      syncChips('station'); playBgm('space'); curtain.classList.add('clear');
+    }, 420);
+  }
+
+  function boardTrainTo(planetId) {
+    if (planetId === 'station') { enterSpaceStation(); return; }
+    nextPlanetAfterTrain = planetId;
+    openBtn.classList.add('hidden'); wonderPrompt.classList.remove('show');
+    curtain.classList.remove('clear');
+    setTimeout(() => {
+      mode = 'train'; wipeScene(); modeT = 0;
+      document.body.classList.add('cinema');
+      stationBar.classList.add('hidden'); controls.classList.add('hidden'); emoteBar.classList.add('hidden');
+      hud.classList.add('hidden');
+      hemi.color.setHex(0xc8d4ff); hemi.intensity = 0.9; keyLight.color.setHex(0xffdf99); keyLight.intensity = 1.3;
+      worldMeta = window.WWWorlds.buildTrainRide(scene); activeWorld = worldMeta.group;
+      sfx('train_whistle', 0.8); playBgm('space');
+      curtain.classList.add('clear');
+      setTimeout(() => { if (mode === 'train') arriveOnPlanet(nextPlanetAfterTrain); }, 3200);
+    }, 350);
+  }
+
+  function arriveOnPlanet(id) {
+    openBtn.classList.add('hidden'); wonderPrompt.classList.remove('show'); castleTitle.classList.remove('show');
+    curtain.classList.remove('clear');
+    setTimeout(() => {
+      mode = 'planet'; wipeScene(); currentPlanet = id; modeT = 0;
+      document.body.classList.remove('cinema');
+      hud.classList.remove('hidden'); stationBar.classList.remove('hidden'); controls.classList.remove('hidden');
+      const labels = {
+        japan: '🌸 Japan', lapland: '❄ Lapland', kazakhstan: '🏔 Kazakhstan',
+        kashmir: '🌷 Kashmir', ladakh: '💠 Ladakh', darjeeling: '🍵 Darjeeling', planet2027: '🎆 2027'
+      };
+      locPill.textContent = labels[id] || id;
+      const dark = (id === 'lapland' || id === 'planet2027');
+      hemi.color.setHex(dark ? 0x9fc4ff : 0xffffff); hemi.intensity = dark ? 0.92 : 1.18;
+      keyLight.color.setHex(id === 'kashmir' ? 0xffc896 : (dark ? 0xffe6b2 : 0xfff7dc));
+      keyLight.intensity = dark ? 1.05 : 1.55;
+      worldMeta = window.WWWorlds.buildPlanet(scene, id); activeWorld = worldMeta.group;
+      taskDone = 0; taskTotal = worldMeta.collectibles.length;
+      if (taskTotal > 0) { taskPill.classList.remove('hidden'); taskCount.textContent = `${worldMeta.taskIcon} 0/${taskTotal}`; }
+      else taskPill.classList.add('hidden');
+      player.x = -0.8; player.y = 0; player.z = 7.5; player.yaw = Math.PI; camYaw = 0;
+      titli.x = -0.8 - (holdHands ? 0.92 : 1.5); titli.y = 0; titli.z = 7.5;
+      npcChar = window.WWChars.createCharacter('npc'); scene.add(npcChar);
+      titliChar = window.WWChars.createCharacter('titli'); scene.add(titliChar);
+      if (id === 'planet2027') {
+        holdHands = true; holdBtn.classList.add('on'); expr = 'love';
+        setTimeout(() => {
+          if (worldMeta?.special?.s26) { worldMeta.special.s26.visible = false; worldMeta.special.s27.visible = true; }
+          spawnFirework(-8, 16, -20); spawnFirework(8, 17, -20);
+        }, 2800);
+      }
+      syncChips(id); playBgm(worldMeta.bgm); curtain.classList.add('clear');
+    }, 380);
+  }
+
+  function syncChips(activeId) {
+    document.querySelectorAll('.planet-chip').forEach(b => b.classList.toggle('gold', b.dataset.p === activeId));
+  }
+
+  // ---------- Controls & Events ----------
+  const joy = { on: false, dx: 0, dy: 0, id: null };
   function setJoy(cx, cy) {
     const r = joystick.getBoundingClientRect(), mr = r.width * 0.36;
     let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
@@ -951,323 +514,227 @@
     joy.dx = dx / mr; joy.dy = dy / mr;
     joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
   }
-  joystick.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); state.autoTour = false; autoBtn.classList.remove('active');
-    joy.active = true; joy.id = e.pointerId; joystick.setPointerCapture(e.pointerId); setJoy(e.clientX, e.clientY);
-  });
-  joystick.addEventListener('pointermove', (e) => { if (joy.active && e.pointerId === joy.id) setJoy(e.clientX, e.clientY); });
-  const endJoy = () => { joy.active = false; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(-50%, -50%)'; };
+  joystick.addEventListener('pointerdown', e => { e.preventDefault(); joy.on = true; joy.id = e.pointerId; joystick.setPointerCapture(e.pointerId); setJoy(e.clientX, e.clientY); });
+  joystick.addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) setJoy(e.clientX, e.clientY); });
+  const endJoy = () => { joy.on = false; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(-50%, -50%)'; };
   joystick.addEventListener('pointerup', endJoy); joystick.addEventListener('pointercancel', endJoy);
 
-  // Swipe anywhere on 3D canvas to smoothly rotate camera
-  let drag = { on: false, lx: 0, id: null };
-  canvas.addEventListener('pointerdown', (e) => { drag = { on: true, lx: e.clientX, id: e.pointerId }; });
-  canvas.addEventListener('pointermove', (e) => {
+  let drag = { on: false, x: 0, id: null };
+  canvas.addEventListener('pointerdown', e => {
+    drag = { on: true, x: e.clientX, id: e.pointerId };
+    if (mode === 'planet' && currentPlanet === 'planet2027') {
+      spawnFirework((Math.random() - 0.5) * 20, 12 + Math.random() * 10, -20);
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
     if (!drag.on || e.pointerId !== drag.id) return;
-    state.camYaw -= (e.clientX - drag.lx) * 0.008;
-    drag.lx = e.clientX;
+    camYaw -= (e.clientX - drag.x) * 0.008; drag.x = e.clientX;
   });
   canvas.addEventListener('pointerup', () => { drag.on = false; });
   canvas.addEventListener('pointercancel', () => { drag.on = false; });
 
-  // Keyboard support (WASD / Arrows / Space)
-  const keys = {};
-  window.addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'Space') doJump(); });
-  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-  function doJump() {
-    if (state.player.onGround) {
-      state.player.vy = 7.4; state.player.onGround = false; sfx('jump', 0.5); haptic(14);
-    }
-  }
-  document.getElementById('jump-btn').addEventListener('click', doJump);
-
-  document.getElementById('hold-btn').addEventListener('click', () => {
-    state.holdHands = !state.holdHands;
-    holdBtn.classList.toggle('active-hold', state.holdHands);
-    showBanner(state.holdHands ? '🤝 Holding Hands!' : 'Walking Side by Side', state.holdHands ? 'Walking together through the garden!' : 'Free exploration');
-    haptic(18);
+  document.getElementById('jump-btn').addEventListener('click', () => {
+    if (player.ground) { player.vy = 8.0; player.ground = false; haptic(14); }
   });
-
-  function teleportTo(id) {
-    const pl = PLACES.find(x => x.id === id); if (!pl) return;
-    fade.classList.add('active');
-    setTimeout(() => {
-      if (id === 'ladakh') {
-        state.player.x = pl.x; state.player.z = pl.z - 5.5;
-        state.player.yaw = 0; state.camYaw = Math.PI;
-      } else {
-        state.player.x = pl.x; state.player.z = pl.z + (id === 'hub' ? 4.8 : 4.5);
-        state.player.yaw = Math.PI; state.camYaw = 0;
-      }
-      state.player.y = 0; state.player.vy = 0;
-      state.titli.x = state.player.x + 1.15; state.titli.z = state.player.z;
-      checkPlace();
-      setTimeout(() => fade.classList.remove('active'), 80);
-    }, 220);
-  }
-  for (const b of document.querySelectorAll('.travel-chip')) {
-    b.addEventListener('click', () => { state.autoTour = false; autoBtn.classList.remove('active'); teleportTo(b.dataset.loc); });
-  }
-
-  function startPlaying() {
-    state.playing = true;
-    titleScreen.classList.add('hidden');
-    hud.classList.remove('hidden');
-    travelBar.classList.remove('hidden');
-    controls.classList.remove('hidden');
-    hintTip.classList.remove('hidden');
-    setTimeout(() => hintTip.classList.add('hidden'), 6500);
-    syncMusic();
-    showBanner('Welcome to Lotus Plaza 🪷', 'Use the joystick or tap any country above!');
-  }
-  document.getElementById('play-btn').addEventListener('click', startPlaying);
-
-  const cycleMood = () => {
-    const order = ['day', 'sunset', 'night'];
-    applyMood(order[(order.indexOf(state.mood) + 1) % 3]);
-  };
-  moodBtn.addEventListener('click', cycleMood);
-  titleMoodBtn.addEventListener('click', cycleMood);
-
-  autoBtn.addEventListener('click', () => {
-    state.autoTour = !state.autoTour;
-    autoBtn.classList.toggle('active', state.autoTour);
-    if (state.autoTour) showBanner('Auto Tour On ✨', 'Sitting back to enjoy every garden together');
+  holdBtn.addEventListener('click', () => {
+    holdHands = !holdHands; holdBtn.classList.toggle('on', holdHands);
+    expr = holdHands ? 'love' : 'happy'; haptic(18);
   });
+  document.getElementById('zoom-btn').addEventListener('click', () => { zoomIdx = (zoomIdx + 1) % ZOOMS.length; camZoom = ZOOMS[zoomIdx]; });
+  document.getElementById('emote-toggle').addEventListener('click', () => emoteBar.classList.toggle('hidden'));
+  document.querySelectorAll('.emote-btn').forEach(b => b.addEventListener('click', () => {
+    const e = b.dataset.e;
+    if (e === 'wave') { waveTimer = 2.4; expr = 'happy'; }
+    else expr = e;
+    zoomIdx = 1; camZoom = 0.62; setTimeout(() => { camZoom = 1.0; zoomIdx = 0; }, 1800);
+    emoteBar.classList.add('hidden');
+  }));
 
-  const openLetter = () => { sfx('letter'); haptic(24); letterDialog.showModal(); };
-  document.getElementById('letter-btn').addEventListener('click', openLetter);
-  document.getElementById('title-letter-btn').addEventListener('click', openLetter);
+  openBtn.addEventListener('click', () => {
+    letterOpened = true; openBtn.classList.add('hidden'); sfx('castle_magic', 0.55); haptic(25);
+    letterDialog.showModal();
+  });
+  document.getElementById('letter-btn').addEventListener('click', () => letterDialog.showModal());
   document.getElementById('letter-close').addEventListener('click', () => {
     letterDialog.close();
-    if (!state.playing) startPlaying();
+    if (mode === 'pond' && !promptShown) {
+      promptShown = true;
+      setTimeout(() => { if (mode === 'pond') wonderPrompt.classList.add('show'); }, 800);
+    }
   });
+  document.getElementById('go-wonder-btn').addEventListener('click', startCastleIntro);
+  skipBtn.addEventListener('click', () => { if (mode === 'pond') startCastleIntro(); else enterSpaceStation(); });
 
-  const toggleSound = () => {
-    state.soundOn = !state.soundOn;
-    soundBtn.textContent = state.soundOn ? '♪' : '✕';
-    titleSoundBtn.textContent = state.soundOn ? '♪ Sound On' : '✕ Sound Off';
-    syncMusic();
-  };
-  soundBtn.addEventListener('click', toggleSound);
-  titleSoundBtn.addEventListener('click', toggleSound);
+  document.querySelectorAll('.planet-chip').forEach(b => b.addEventListener('click', () => boardTrainTo(b.dataset.p)));
+  document.getElementById('sound-btn').addEventListener('click', () => {
+    soundOn = !soundOn; document.getElementById('sound-btn').textContent = soundOn ? '♪' : '✕';
+    if (!soundOn) Object.values(bgmMap).forEach(a => a.pause());
+    else if (curBgm) curBgm.play().catch(() => {});
+  });
 
   window.__npcTitliBack = () => {
     if (letterDialog.open) { letterDialog.close(); return true; }
-    if (state.playing) {
-      state.playing = false;
-      hud.classList.add('hidden'); travelBar.classList.add('hidden'); controls.classList.add('hidden');
-      titleScreen.classList.remove('hidden');
-      return true;
-    }
+    if (mode === 'planet') { enterSpaceStation(); return true; }
     return false;
   };
-  window.__npcTitliPause = () => { state.paused = true; Object.values(bgm).forEach(a => a.pause()); };
-  window.__npcTitliResume = () => { state.paused = false; syncMusic(); };
+  window.__npcTitliPause = () => { paused = true; Object.values(bgmMap).forEach(a => a.pause()); };
+  window.__npcTitliResume = () => { paused = false; if (soundOn && curBgm) curBgm.play().catch(() => {}); };
 
-  // ---------- Region Discovery & Minimap ----------
-  function checkPlace() {
-    let best = null, bd = 999;
-    for (const pl of PLACES) {
-      const d = Math.hypot(state.player.x - pl.x, state.player.z - pl.z);
-      if (d < pl.r && d < bd) { bd = d; best = pl; }
-    }
-    if (best && best.id !== state.currentPlace) {
-      state.currentPlace = best.id;
-      placePill.textContent = `${best.icon} ${best.name}`;
-      if (best.country && !state.visited.has(best.id)) {
-        state.visited.add(best.id);
-        visCount.textContent = state.visited.size;
-        const chip = document.querySelector(`.travel-chip[data-loc="${best.id}"]`);
-        if (chip) chip.classList.add('visited');
-        sfx('discover', 0.7); haptic(28);
-        if (state.visited.size === 6) {
-          showBanner('All 6 Dream Places Discovered! 🎉', 'Happy New Year 2027, NPC & Titli! ❤️');
-          syncMusic(); return;
-        }
-      }
-      showBanner(`${best.icon} ${best.name}`, best.sub);
-      syncMusic();
-    }
-  }
-
-  function drawMinimap() {
-    mm.clearRect(0, 0, 84, 84);
-    const toM = (v) => 42 + (v / 36) * 36;
-    mm.strokeStyle = 'rgba(220,198,162,0.7)'; mm.lineWidth = 2;
-    for (const pl of PLACES) {
-      if (pl.id === 'hub') continue;
-      mm.beginPath(); mm.moveTo(42, 42); mm.lineTo(toM(pl.x), toM(pl.z)); mm.stroke();
-    }
-    for (const pl of PLACES) {
-      mm.fillStyle = pl.color;
-      mm.beginPath(); mm.arc(toM(pl.x), toM(pl.z), pl.id === state.currentPlace ? 5.2 : 3.8, 0, Math.PI * 2); mm.fill();
-    }
-    // Player dot
-    mm.fillStyle = '#d63352';
-    mm.strokeStyle = '#fff'; mm.lineWidth = 1.5;
-    mm.beginPath(); mm.arc(toM(state.player.x), toM(state.player.z), 4.2, 0, Math.PI * 2); mm.fill(); mm.stroke();
-  }
-
-  // ---------- Main Loop ----------
-  let lastTs = performance.now();
-  function animParticles(pts, dt, fall) {
-    const arr = pts.geometry.attributes.position.array;
-    const { minY, maxY } = pts.userData;
-    for (let i = 0; i < arr.length; i += 3) {
-      arr[i + 1] += (fall ? -1.4 : 0.55) * dt;
-      arr[i] += Math.sin(state.time + i) * 0.25 * dt;
-      if (fall && arr[i + 1] < minY) arr[i + 1] = maxY;
-      if (!fall && arr[i + 1] > maxY) arr[i + 1] = minY;
+  // ---------- Main Animation Loop ----------
+  function animFall(pts, dt) {
+    const a = pts.geometry.attributes.position.array, { spread, minY, maxY } = pts.userData;
+    for (let i = 0; i < a.length; i += 3) {
+      a[i + 1] -= dt * 1.4; a[i] += Math.sin(t + i) * dt * 0.45;
+      if (a[i + 1] < minY) { a[i + 1] = maxY; a[i] = (Math.random() - 0.5) * spread; }
     }
     pts.geometry.attributes.position.needsUpdate = true;
   }
 
-  function update(dt) {
-    state.time += dt;
+  let lastTs = performance.now();
+  function tick(dt) {
+    t += dt; modeT += dt; waveTimer = Math.max(0, waveTimer - dt);
 
-    // Input vector
-    let ix = joy.dx, iy = joy.dy;
-    if (keys.KeyA || keys.ArrowLeft) ix -= 1;
-    if (keys.KeyD || keys.ArrowRight) ix += 1;
-    if (keys.KeyW || keys.ArrowUp) iy -= 1;
-    if (keys.KeyS || keys.ArrowDown) iy += 1;
-    if (keys.KeyQ) state.camYaw += 1.6 * dt;
-    if (keys.KeyE) state.camYaw -= 1.6 * dt;
-
-    if (state.playing) {
-      if (state.autoTour) {
-        const target = PLACES.find(p => p.id === TOUR_ORDER[state.tourIdx]);
-        const dx = target.x - state.player.x, dz = (target.z + 3.2) - state.player.z;
-        const dist = Math.hypot(dx, dz);
-        if (dist < 1.8) { state.tourIdx = (state.tourIdx + 1) % TOUR_ORDER.length; }
-        else {
-          const sp = 5.2;
-          state.player.x += (dx / dist) * sp * dt;
-          state.player.z += (dz / dist) * sp * dt;
-          state.player.yaw = Math.atan2(dx, dz);
-          state.player.walk += dt;
-        }
-      } else if (Math.hypot(ix, iy) > 0.08) {
-        const len = Math.min(1, Math.hypot(ix, iy));
-        const sinY = Math.sin(state.camYaw), cosY = Math.cos(state.camYaw);
-        const mx = (ix * cosY + iy * sinY) / Math.hypot(ix, iy);
-        const mz = (-ix * sinY + iy * cosY) / Math.hypot(ix, iy);
-        const speed = 7.4 * len;
-        state.player.x = Math.max(-36, Math.min(36, state.player.x + mx * speed * dt));
-        state.player.z = Math.max(-36, Math.min(36, state.player.z + mz * speed * dt));
-        state.player.yaw = Math.atan2(mx, mz);
-        state.player.walk += dt * (0.6 + len * 0.6);
-      } else {
-        state.player.walk = 0;
+    // Fireworks update
+    for (let i = fwParts.length - 1; i >= 0; i--) {
+      const f = fwParts[i], ar = f.pts.geometry.attributes.position.array; f.life -= dt;
+      for (let j = 0; j < f.vel.length; j++) {
+        ar[j * 3] += f.vel[j][0] * dt; ar[j * 3 + 1] += f.vel[j][1] * dt; ar[j * 3 + 2] += f.vel[j][2] * dt;
+        f.vel[j][1] -= 4.5 * dt;
       }
-
-      // Gravity / jump
-      state.player.vy -= 21 * dt;
-      state.player.y += state.player.vy * dt;
-      if (state.player.y <= 0) { state.player.y = 0; state.player.vy = 0; state.player.onGround = true; }
-
-      // Titli follows NPC playfully (or walks hand-in-hand!)
-      const sideX = Math.cos(state.player.yaw) * (state.holdHands ? 0.92 : 1.45);
-      const sideZ = -Math.sin(state.player.yaw) * (state.holdHands ? 0.92 : 1.45);
-      const tx = state.player.x + sideX, tz = state.player.z + sideZ;
-      const tdx = tx - state.titli.x, tdz = tz - state.titli.z;
-      const tdist = Math.hypot(tdx, tdz);
-      if (tdist > 0.14) {
-        const followSp = state.holdHands ? 9.5 : Math.min(7.8, tdist * 4.2);
-        state.titli.x += (tdx / tdist) * Math.min(tdist, followSp * dt);
-        state.titli.z += (tdz / tdist) * Math.min(tdist, followSp * dt);
-        state.titli.yaw = state.holdHands ? state.player.yaw : Math.atan2(tdx, tdz);
-        state.titli.walk += dt;
-      } else {
-        state.titli.yaw = state.player.yaw;
-        state.titli.walk = state.player.walk;
-      }
-      state.titli.y = state.player.y * 0.85;
-
-      npcMesh.position.set(state.player.x, state.player.y, state.player.z);
-      npcMesh.rotation.y = state.player.yaw;
-      titliMesh.position.set(state.titli.x, state.titli.y, state.titli.z);
-      titliMesh.rotation.y = state.titli.yaw;
-      animChar(npcMesh, state.player.walk, state.holdHands ? -1 : 0);
-      animChar(titliMesh, state.titli.walk, state.holdHands ? 1 : 0);
-      holdHeart.visible = state.holdHands;
-      holdHeart.position.set((state.player.x + state.titli.x) / 2, state.player.y + 3.1 + Math.sin(state.time * 4) * 0.18, (state.player.z + state.titli.z) / 2);
-
-      // Follow camera smoothly
-      const targetPos = new THREE.Vector3(
-        state.player.x + Math.sin(state.camYaw) * state.camDist,
-        state.player.y + 5.2 + Math.sin(state.camPitch) * 2.5,
-        state.player.z + Math.cos(state.camYaw) * state.camDist
-      );
-      camera.position.lerp(targetPos, Math.min(1, dt * 5.2));
-      camera.lookAt(state.player.x, state.player.y + 1.8, state.player.z);
-      checkPlace();
-      drawMinimap();
-    } else {
-      // Beautiful gentle panoramic orbit on the Title Screen!
-      const a = state.time * 0.16;
-      camera.position.set(Math.sin(a) * 20, 9.2, Math.cos(a) * 20);
-      camera.lookAt(0, 1.8, 0);
-      npcMesh.position.set(-0.7, 0, 5.2); npcMesh.rotation.y = 0;
-      titliMesh.position.set(0.7, 0, 5.2); titliMesh.rotation.y = 0;
-      animChar(npcMesh, 0); animChar(titliMesh, 0);
+      f.pts.geometry.attributes.position.needsUpdate = true;
+      f.pts.material.opacity = Math.max(0, f.life / 1.6);
+      if (f.life <= 0) { scene.remove(f.pts); fwParts.splice(i, 1); }
     }
 
-    // Living world animations
-    owl.position.set(Math.cos(state.time * 0.8) * 3.0, 4.0 + Math.sin(state.time * 2.2) * 0.25, Math.sin(state.time * 0.8) * 3.0);
-    owl.rotation.y = -state.time * 0.8;
-    owL.rotation.z = Math.sin(state.time * 7) * 0.45;
-    owR.rotation.z = -Math.sin(state.time * 7) * 0.45;
-    const blink = (state.time % 3.2) < 0.15;
-    owlEyes.forEach(e => { e.scale.y = blink ? 0.15 : 1; });
+    if (mode === 'pond' && worldMeta) {
+      animFall(worldMeta.petals, dt);
+      worldMeta.lotuses.forEach((l, i) => { l.position.y = 0.05 + Math.sin(t * 1.5 + i) * 0.04; });
+      const owl = worldMeta.owl, pig = worldMeta.pigeon;
+      owl.userData.wingL.rotation.z = Math.sin(t * 8) * 0.48;
+      owl.userData.wingR.rotation.z = -Math.sin(t * 8) * 0.48;
+      // 1.5s–4.8s: Owl launches from tree behind pond and soars high into golden moon sky!
+      if (modeT > 1.5) {
+        const u = Math.min(1, (modeT - 1.5) / 3.6);
+        owl.position.set(-8.2 + u * 20, 5.2 + u * 18, -8.6 - u * 18);
+        owl.rotation.y = 0.65;
+        if (modeT < 1.62) sfx('owl_fly', 0.7);
+      }
+      // 3.8s+: Messenger Pigeon flies right UP CLOSE to camera (fourth-wall break!)
+      if (modeT > 3.6) {
+        pig.visible = true;
+        if (modeT < 3.72) sfx('pigeon', 0.7);
+        pig.userData.wingL.rotation.z = Math.sin(t * 12) * 0.5;
+        pig.userData.wingR.rotation.z = -Math.sin(t * 12) * 0.5;
+        pig.position.lerp(new THREE.Vector3(0, 3.6, 12.1), Math.min(1, dt * 2.1));
+        pig.lookAt(camera.position);
+        const bl = (t % 2.8) < 0.14;
+        pig.userData.eyes.forEach(e => { e.scale.y = bl ? 0.14 : 1; });
+        if (modeT > 5.4 && !letterOpened) openBtn.classList.remove('hidden');
+      }
+      // Auto-pop "Let's go to the Wonder World!" after ~9s even if letter wasn't clicked
+      if (modeT > 11.5 && !promptShown) {
+        promptShown = true; wonderPrompt.classList.add('show');
+      }
+      camera.lookAt(0, 3.6 + Math.min(1.8, modeT * 0.25), -8);
+    } else if (mode === 'castle' && worldMeta) {
+      const arc = worldMeta.arcPts;
+      const idx = Math.min(arc.length - 1, Math.floor((modeT / 3.2) * arc.length));
+      worldMeta.comet.position.copy(arc[idx]);
+      animFall(worldMeta.fx, dt);
+      camera.position.lerp(new THREE.Vector3(0, 6.2, 16.5), Math.min(1, dt * 0.65));
+      camera.lookAt(0, 7.2, -12);
+      if (npcChar && titliChar) {
+        window.WWChars.updateCharacter(npcChar, dt, 0, 'celebrate', 1, true);
+        window.WWChars.updateCharacter(titliChar, dt, 0, 'happy', -1, true);
+      }
+    } else if (mode === 'train' && worldMeta) {
+      animFall(worldMeta.neb, dt * 4); animFall(worldMeta.neb2, dt * 4);
+      worldMeta.train.position.y = 0.1 + Math.sin(t * 14) * 0.05;
+      camera.position.set(8.8 + Math.sin(modeT * 0.5) * 2.0, 4.1, 6.8);
+      camera.lookAt(0, 1.5, -0.5);
+    } else if ((mode === 'station' || mode === 'planet') && npcChar && titliChar) {
+      // Smooth 360° camera-relative joystick travel
+      if (Math.hypot(joy.dx, joy.dy) > 0.08) {
+        const len = Math.min(1, Math.hypot(joy.dx, joy.dy));
+        const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
+        const mx = (joy.dx * cosY + joy.dy * sinY) / Math.hypot(joy.dx, joy.dy);
+        const mz = (-joy.dx * sinY + joy.dy * cosY) / Math.hypot(joy.dx, joy.dy);
+        const lim = mode === 'station' ? 6.5 : 32;
+        player.x = Math.max(-lim, Math.min(lim, player.x + mx * 7.8 * len * dt));
+        player.z = Math.max(-lim, Math.min(lim, player.z + mz * 7.8 * len * dt));
+        player.yaw = Math.atan2(mx, mz); player.walk += dt;
+      } else player.walk = 0;
 
-    lotuses.forEach((l, i) => { l.position.y = 0.06 + Math.sin(state.time * 1.8 + i) * 0.04; });
-    kois.forEach((k, i) => {
-      const a = state.time * 0.85 + i * 1.57;
-      k.position.set(Math.cos(a) * 2.4, 0.2, -1.5 + Math.sin(a) * 1.6);
-      k.rotation.y = -a;
-    });
-    const ta = state.time * 0.9;
-    toyTrain.position.set(Math.cos(ta) * 4.8, 0, Math.sin(ta) * 4.8);
-    toyTrain.rotation.y = -ta + Math.PI;
-    shikaras.forEach((s, i) => { s.position.y = 0.2 + Math.sin(state.time * 1.5 + i) * 0.06; });
-    auroras.forEach((a, idx) => {
-      const ar = a.geometry.attributes.position.array;
-      for (let i = 0; i < ar.length; i += 3) ar[i + 2] = Math.sin(ar[i] * 0.2 + state.time * (1.2 + idx * 0.4)) * 1.6;
-      a.geometry.attributes.position.needsUpdate = true;
-    });
-    pFlags.forEach((f, i) => { f.rotation.x = Math.sin(state.time * 4 + i * 0.6) * 0.22; });
-    clouds.children.forEach(cl => { cl.position.x += dt * 0.6; if (cl.position.x > 48) cl.position.x = -48; });
-    butterflies.forEach(bf => {
-      const d = bf.userData;
-      bf.position.set(d.cx + Math.cos(state.time * 0.9 + d.ph) * 3.5, 1.9 + Math.sin(state.time * 2 + d.ph) * 0.6, d.cz + Math.sin(state.time * 0.9 + d.ph) * 3.5);
-      bf.userData.wl.rotation.z = Math.sin(state.time * 18 + d.ph) * 0.6;
-      bf.userData.wr.rotation.z = -Math.sin(state.time * 18 + d.ph) * 0.6;
-    });
-    animParticles(jpPetals, dt, true);
-    animParticles(lpSnow, dt, true);
-    animParticles(hubDust, dt, false);
+      player.vy -= 22 * dt; player.y += player.vy * dt;
+      const gy = mode === 'station' ? 0.24 : 0;
+      if (player.y <= gy) { player.y = gy; player.vy = 0; player.ground = true; }
+
+      const sx = Math.cos(player.yaw) * (holdHands ? 0.92 : 1.5), sz = -Math.sin(player.yaw) * (holdHands ? 0.92 : 1.5);
+      const dx = (player.x + sx) - titli.x, dz = (player.z + sz) - titli.z, d = Math.hypot(dx, dz);
+      if (d > 0.14) { titli.x += (dx / d) * Math.min(d, 8.2 * dt); titli.z += (dz / d) * Math.min(d, 8.2 * dt); titli.yaw = Math.atan2(dx, dz); titli.walk += dt; }
+      else { titli.yaw = player.yaw; titli.walk = player.walk; }
+      titli.y = player.y;
+
+      npcChar.position.set(player.x, player.y, player.z); npcChar.rotation.y = player.yaw;
+      titliChar.position.set(titli.x, titli.y, titli.z); titliChar.rotation.y = titli.yaw;
+      window.WWChars.updateCharacter(npcChar, dt, player.walk, expr, holdHands ? -1 : 0, waveTimer > 0);
+      window.WWChars.updateCharacter(titliChar, dt, titli.walk, expr, holdHands ? 1 : 0, waveTimer > 0);
+
+      // Collectibles task check
+      if (worldMeta?.collectibles) {
+        worldMeta.collectibles.forEach((c, idx) => {
+          if (c.userData.collected) return;
+          c.rotation.y += dt * 2; c.position.y = c.userData.baseY + Math.sin(t * 2.5 + idx) * 0.22;
+          if (Math.hypot(player.x - c.position.x, player.z - c.position.z) < 1.8) {
+            c.userData.collected = true; c.visible = false; taskDone++;
+            taskCount.textContent = `${worldMeta.taskIcon} ${taskDone}/${taskTotal}`;
+            sfx('task_ding', 0.8); haptic(28);
+            if (taskDone === taskTotal) {
+              expr = 'love'; waveTimer = 3;
+              spawnFirework(player.x, 11, player.z - 8); spawnFirework(player.x + 5, 13, player.z - 10);
+            }
+          }
+        });
+      }
+
+      // Planet living details
+      if (worldMeta?.particles) worldMeta.particles.forEach(p => animFall(p.pts, dt));
+      if (worldMeta?.special?.auroras) worldMeta.special.auroras.forEach((a, idx) => {
+        const ar = a.geometry.attributes.position.array;
+        for (let i = 0; i < ar.length; i += 3) ar[i + 2] = Math.sin(ar[i] * 0.08 + t * (1 + idx * 0.3)) * 5.0;
+        a.geometry.attributes.position.needsUpdate = true;
+      });
+      if (worldMeta?.special?.toyTrain) {
+        const ta = t * 0.45;
+        worldMeta.special.toyTrain.position.set(Math.cos(ta) * 11.6, 0.08, -4 + Math.sin(ta) * 11.6);
+        worldMeta.special.toyTrain.rotation.y = -ta;
+      }
+      if (worldMeta?.special?.flags) worldMeta.special.flags.forEach((f, i) => { f.rotation.x = Math.sin(t * 4 + i * 0.5) * 0.28; });
+      if (mode === 'planet' && currentPlanet === 'planet2027' && Math.random() < dt * 0.9) {
+        spawnFirework((Math.random() - 0.5) * 24, 12 + Math.random() * 10, -22);
+      }
+
+      // Smooth follow + zoom camera!
+      const dist = 10.6 * camZoom;
+      const goal = new THREE.Vector3(player.x + Math.sin(camYaw) * dist, player.y + 4.4 * camZoom + 1.0, player.z + Math.cos(camYaw) * dist);
+      camera.position.lerp(goal, Math.min(1, dt * 4.5));
+      camera.lookAt(player.x, player.y + 1.8, player.z);
+    }
   }
 
   function loop(ts) {
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-    lastTs = ts;
-    try {
-      if (!state.paused) { update(dt); renderer.render(scene, camera); }
-    } finally {
-      requestAnimationFrame(loop);
-    }
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)); lastTs = ts;
+    try { if (!paused) { tick(dt); renderer.render(scene, camera); } } finally { requestAnimationFrame(loop); }
   }
 
-  window.OpenWorld = {
-    startPlaying, teleportTo, applyMood,
-    setHoldHands: (v) => { state.holdHands = v; holdBtn.classList.toggle('active-hold', v); },
-    getState: () => ({ place: state.currentPlace, visited: [...state.visited], mood: state.mood })
+  window.WW = {
+    startPondIntro, startCastleIntro, enterSpaceStation, arriveOnPlanet, boardTrainTo,
+    openLetter: () => { letterOpened = true; letterDialog.showModal(); },
+    setModeT: (v) => { modeT = v; },
+    getMode: () => mode, getPlanet: () => currentPlanet
   };
 
-  applyMood('day');
+  startPondIntro();
   requestAnimationFrame(loop);
 })();
 </script>
