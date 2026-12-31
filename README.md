@@ -1,23 +1,25 @@
-# NPC & Titli — 3D Minecraft Edition (New Year 2027 Special)
+# NPC & Titli — Bright Cute Open World 3D (`v4.0.0`)
 
-A high-detail, 100% offline **3D WebGL (Three.js)** Minecraft-style interactive story game packaged as a signed Android APK (`v3.0.0`, `5.3 MB`), with dynamic shadows, 22 crisp 128×128 voxel block textures, atmospheric fog, articulated 3D characters, and a bundled stereo soundtrack (`WAV`) with SFX.
+A bright, colorful, 100% offline **3D Open-World** exploration game packaged as a signed Android APK (`7.0 MB`), where **NPC & Titli travel together** across connected lush flower gardens using a smooth **360° analog joystick**, **Hold Hands**, **Jump**, **Auto Tour**, and **Day / Sunset / Aurora Night** lighting!
 
 ## Download Android APK
-- **Direct download (`5.3 MB`, verified HTTP 200):** [NPC_Titli_3D_v3.apk](https://github.com/jmingom101-glitch/npc-titli-3d-game/raw/main/releases/NPC_Titli_3D_v3.apk)
-- **Release page:** [v3.0.0 Release](https://github.com/jmingom101-glitch/npc-titli-3d-game/releases/tag/v3.0.0)
-- Android 7.0+ (`minSdkVersion 24`, `targetSdkVersion 35`), supports both **portrait** and **widescreen landscape 3D** (`fullSensor`), offline (only `VIBRATE` permission).
+- **Latest v4.0.0 Open World (`7.0 MB`, direct HTTPS download):**
+  [NPC_Titli_OpenWorld_v4.apk](https://github.com/jmingom101-glitch/npc-titli-3d-game/raw/main/releases/NPC_Titli_OpenWorld_v4.apk)
+- **Release page:** [v4.0.0 Release](https://github.com/jmingom101-glitch/npc-titli-3d-game/releases/tag/v4.0.0)
+- **Previous v3.0.0 Story Mode (`5.3 MB`):**
+  [NPC_Titli_3D_v3.apk](https://github.com/jmingom101-glitch/npc-titli-3d-game/raw/main/releases/NPC_Titli_3D_v3.apk)
 
-## Chapters Included
-1. **Intro — The Magical Invitation**: 3D moonlit lotus pond, Night Owl circling, blinking three times, and presenting the wax-sealed envelope with the exact verbatim letter.
-2. **Chapter 1 — Two Different Worlds**: Side-by-side floating 3D voxel islands before NPC & Titli crossed paths.
-3. **Chapter 2 — The First Reply**: Glowing 3D Instagram story phone slab & animated replies.
-4. **Chapter 3 — From Strangers to Good Friends**: 3D arched oak-plank bridge over a sparkling river.
-5. **Chapter 4 — The First Meeting**: 3D voxel train (**Bandala Station → Ramana Station**) and **Epic Bite** restaurant interior with Chinese noodles, steamed momos, and two coffees.
-6. **Chapter 5 — A Walk Beside the River**: Sunlit 3D cherry blossom path with falling petals & playable **3D Demon Mosquitoes** tap-to-swat mini-game.
-7. **Chapter 6 — Places They Dream of Exploring**: 4 detailed 3D biomes — **Kazakhstan**, **Lapland** (dancing green & purple aurora), **Kashmir** (with shikara boat), and **Ladakh** (turquoise lake & prayer flags).
-8. **Chapter 7 — The Last Evening of 2026**: Modest riverside behind **Ramakrishna Mandir**, barricade fence, sitting bench, shade tree, **NPC** in his reddish shirt & **Titli** in her white T-shirt with her school bag, **`2026` dissolving into golden particles**, **`2027`** rising in the night sky, and holding hands walking forward.
-9. **Final Chapter — A New Chapter Begins**: Starry cosmos, rising golden dust, emotional finale soundtrack, and closing message.
+## Explore All 6 Dream Countries + 2 Special Spots
+- **Japan 🌸** — Pink sakura blossom garden, bright red Torii gate, arched bridge, koi pond with swimming koi fish, paper lanterns, Mt. Fuji.
+- **Darjeeling 🍵** — Terraced emerald tea gardens, moving colorful Himalayan toy train, marigold/rhododendron flowers, snowy Kanchenjunga peaks.
+- **Kashmir 🌷** — Rainbow tulip garden rows, golden Chinar trees, sparkling lake with bobbing Shikara boats.
+- **Kazakhstan 🏔** — Wildflower emerald steppe, cozy white yurt tent, turquoise alpine lake, snow-capped Tien Shan peaks.
+- **Lapland ❄** — Sparkling snow garden, cozy glowing log cabin, cute snowman with carrot nose & scarf, spruce pines, shimmering green & magenta northern lights.
+- **Ladakh 💠** — Sunlit sandstone Himalayan plateau, peaceful white & gold Stupa, fluttering rainbow prayer flags, vivid turquoise Pangong lake.
+- **Lotus Plaza 🪷 (Hub)** — Blooming pink lotus pond, circling Night Owl & the full verbatim **New Year 2027 Letter**.
+- **Mandir 2027 🪔** — Peaceful Ramakrishna Mandir riverside corner with wooden bench, shade tree, and glowing `2027`.
 
-## Modes
-- **AUTO** — cinematic camera & automatic dialogue progression.
-- **MANUAL** — on-screen touch joystick & interaction controls.
+## Tech & Controls
+- **360° Joystick** + **Drag Sky to Orbit Camera** + **Hold Hands (`🤝`)** + **Jump (`↑`)** + **Auto Tour** + **Live Minimap Radar** + **Fast-Travel Bar**.
+- **Three.js WebGL** with soft shadows, **33 crisp 128×128 textures**, **4 lush stereo WAV music tracks** (`music_garden.wav`, `music_night.wav`, `music_day.wav`, `music_finale.wav`) + **7 stereo SFX**.
+- Android 7.0+ (`minSdkVersion 24`, `targetSdkVersion 35`), portrait or widescreen landscape (`fullSensor`), offline (`VIBRATE` only).
